@@ -42,6 +42,12 @@ export default defineConfig({
   description: "基于 Rime 引擎构建的 Android / HarmonyOS / Windows / Linux / macOS 输入法",
   lang: 'zh-CN',
   base: '/',
+  head: [
+    // 品牌 mark：矢量优先，ico 兜底给老浏览器 / 收藏夹缩略图
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['link', { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
+    ['meta', { name: 'theme-color', content: '#101a1f' }]
+  ],
   // mobile/faq-items/ 下的 md 是 FAQ 页的数据源(经 content loader 收集),不作为独立页面构建
   // dist/ 是历史产物,避免被当成 /dist/* 页面重复构建
   srcExclude: ['**/faq-items/**', '**/dist/**'],
@@ -81,6 +87,8 @@ export default defineConfig({
     ]
   },
   themeConfig: {
+    // 品牌 mark（「澈」字形 + 深色底板），明暗主题共用一张
+    logo: '/logo.svg',
     // ── 文档结构（2026-11-12 调整）──
     // 1. 落地页只有一个：/（CustomHome），Android / 鸿蒙 / Windows / Linux / macOS 五端共用；
     //    /mobile/、/pc/、/ximeche/、/harmony/、/ximeyi/ 的 index 都重定向到各自的安装/使用页，

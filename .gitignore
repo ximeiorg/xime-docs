@@ -4,6 +4,7 @@ node_modules/
 # VitePress build output
 docs/.vitepress/dist
 docs/.vitepress/cache
+docs/.vitepress/.temp
 # pageMarkdown 插件产物（复制本页 Markdown）
 docs/dist/
 
