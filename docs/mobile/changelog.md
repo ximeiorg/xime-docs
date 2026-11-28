@@ -2,6 +2,13 @@
 
 > 平台：手机版 —— 当前为 Android（曦码），HarmonyOS 适配中。桌面版（曦码·曜）的更新记录见 [桌面版更新日志](/pc/changelog)。
 
+## v3.6.0（开发中）
+
+### 新增
+
+- **键盘半透明与顶部圆角**：新增 `keyboard.background`（`alpha` / `alpha_dark` / `blur_radius` / `corner_radius`）与 `keyboard.key` 的 `alpha` / `alpha_dark` / `rim`，底色与键帽可分别调透明度，键帽支持方向性高光边；暗色主题自动补偿，避免半透明后键帽发亮
+- 新增半透明键盘配置示例（`config_examples/glass`）
+
 ## v3.5.0（开发中）
 
 ### 新增
