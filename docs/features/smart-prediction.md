@@ -9,7 +9,7 @@ Xime 内置智能联想词功能，可在用户输入后自动预测下一个可
 
 ## 功能特点
 
-- **双引擎支持** - 中文联想基于 ONNX 模型，英文联想基于 Trie 树
+- **双引擎支持** - 中文联想基于 MNN 模型（v3.6.0 起从 ONNX Runtime 迁移），英文联想基于 Trie 树
 - **用户学习** - 记录用户输入习惯，个性化联想结果
 - **离线运行** - 模型下载后无需联网即可使用
 
@@ -17,9 +17,9 @@ Xime 内置智能联想词功能，可在用户输入后自动预测下一个可
 
 ### 中文联想
 
-中文联想使用 ONNX Runtime 运行轻量级预测模型：
+中文联想使用 MNN 运行轻量级预测模型（v3.6.0 起从 ONNX Runtime 迁移，兼容新旧模型）：
 
-1. 用户输入文字后，ONNX 模型预测可能的下一个词语
+1. 用户输入文字后，MNN 模型预测可能的下一个词语
 2. NgramFusionEngine 融合用户历史输入数据优化排序
 3. 在候选栏显示联想词
 
@@ -69,7 +69,7 @@ Xime 内置智能联想词功能，可在用户输入后自动预测下一个可
 |------|------|
 | `AssociationService.kt` | 联想服务入口，统一调度中英文联想 |
 | `AssociationManager.kt` | 中文联想管理器，协调模型与融合引擎 |
-| `OnnxAssociationEngine.kt` | ONNX 模型推理引擎（中文联想） |
+| `MnnPredictionEngine.kt` | MNN 模型推理引擎（中文联想） |
 | `TrieAssociationEngine.kt` | Trie 树联想引擎（英文联想） |
 | `NgramFusionEngine.kt` | 用户历史数据融合引擎 |
 | `PredictionManager.kt` | 预测生命周期管理 |

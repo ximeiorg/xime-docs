@@ -49,10 +49,10 @@
             五笔、拼音、自定义方案随心切换，本地优先，纯净无广告。
           </p>
           <div class="x-hero-actions">
-            <a href="#平台" class="x-btn x-btn-primary">
+            <button type="button" class="x-btn x-btn-primary" @click="openDownloads">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
               选择平台
-            </a>
+            </button>
             <a href="/features/" class="x-btn x-btn-glass">功能文档</a>
             <a href="https://github.com/ximeiorg" class="x-btn x-btn-glass" target="_blank">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.4-.5-1.6.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 5 18.3 5.3 18.3 5.3c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .3"/></svg>
@@ -198,11 +198,48 @@
 
     <!-- footer 间距 -->
     <div class="x-footer-gap"></div>
+
+    <!-- ===== 平台下载弹窗 ===== -->
+    <Transition name="x-dl">
+      <div v-if="dlOpen" class="x-dl-mask" @click="closeDownloads">
+        <div
+          ref="dlPanelRef"
+          tabindex="-1"
+          class="x-dl-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="选择平台下载"
+          @click.stop
+        >
+          <div class="x-dl-head">
+            <h3>选择平台</h3>
+            <button type="button" class="x-dl-close" aria-label="关闭" @click="closeDownloads">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="x-dl-list">
+            <div v-for="d in downloads" :key="d.name" class="x-dl-item">
+              <span class="x-dl-logo" aria-hidden="true">{{ d.logo }}</span>
+              <span class="x-dl-name">{{ d.name }}</span>
+              <a
+                v-for="l in d.links"
+                :key="l.href"
+                :href="l.href"
+                target="_blank"
+                rel="noopener"
+                class="x-dl-btn"
+              >{{ l.label }}</a>
+              <span v-if="!d.links.length" class="x-dl-none">{{ d.note }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import PcCandidateBar from './PcCandidateBar.vue'
 
 const platforms = [
@@ -247,6 +284,63 @@ const platforms = [
     desc: 'Rust + InputMethodKit 的五笔输入法，自绘候选窗与面板，插件与剪贴板同步与桌面版同源；暂未公开发布。'
   }
 ]
+
+// 「选择平台」弹窗：各平台的下载地址
+const downloads = [
+  {
+    logo: '🤖',
+    name: 'Android（曦码）',
+    links: [
+      { label: 'GitHub 下载', href: 'https://github.com/ximeiorg/Xime/releases' },
+      { label: 'GitCode 国内镜像', href: 'https://gitcode.com/ximeiorg/Xime/releases' }
+    ],
+    note: ''
+  },
+  { logo: '🔷', name: '鸿蒙（HarmonyOS）', links: [], note: '内测中' },
+  {
+    logo: '🪟',
+    name: 'Windows（曦码·曜）',
+    links: [{ label: '下载', href: 'https://github.com/ximeiorg/XimeYao/releases' }],
+    note: ''
+  },
+  {
+    logo: '🐧',
+    name: 'Linux（曦码·澈）',
+    links: [{ label: '下载', href: 'https://github.com/ximeiorg/XimeChe/releases' }],
+    note: ''
+  },
+  { logo: '🍎', name: 'macOS（曦码·逸）', links: [], note: '内测中' }
+]
+
+const dlOpen = ref(false)
+const dlPanelRef = ref<HTMLElement | null>(null)
+let dlLastFocus: HTMLElement | null = null
+
+function openDownloads(): void {
+  dlLastFocus = document.activeElement as HTMLElement | null
+  dlOpen.value = true
+}
+
+function closeDownloads(): void {
+  dlOpen.value = false
+}
+
+function onDlKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape') closeDownloads()
+}
+
+watch(dlOpen, async (open) => {
+  if (open) {
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onDlKeydown)
+    await nextTick()
+    dlPanelRef.value?.focus()
+  } else {
+    document.body.style.overflow = ''
+    window.removeEventListener('keydown', onDlKeydown)
+    dlLastFocus?.focus?.()
+  }
+})
 
 const previewIds = ['android', 'windows'] as const
 const preview = ref<(typeof previewIds)[number]>('android')
@@ -499,6 +593,9 @@ onUnmounted(() => {
   if (previewTimer) clearInterval(previewTimer)
   sectionObserver?.disconnect()
   cardObserver?.disconnect()
+  // 弹窗开着时离开首页：收掉监听与滚动锁，避免 body 永远不可滚
+  window.removeEventListener('keydown', onDlKeydown)
+  document.body.style.overflow = ''
 })
 </script>
 

@@ -11,7 +11,7 @@
 | 功能 | 说明 | Android | 鸿蒙 | Windows | Linux | macOS |
 |------|------|:-------:|:----:|:-------:|:-----:|:-----:|
 | [输入方案](/features/input-scheme) | 方案列表、切换、导入与部署 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [词库管理](/features/dictionary) | 用户词典、词条、快捷短语 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [词库管理](/features/dictionary) | 用户词典、词条、快捷短语、第三方词库导入 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [部署方案](/features/deployment) | 修改方案或配置后重新部署 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [剪贴板](/features/clipboard) | 历史、图片、拖拽发送与同步 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [快捷发送](/features/quick-send) | 常用短语收藏与编码触发 | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -27,7 +27,7 @@
 | [悬浮键盘](/features/floating-keyboard) | 可拖动的悬浮键盘 | ✅ | ✅ | — | — | — |
 | [工具栏自定义](/features/toolbar) | 候选栏工具栏按钮 | ✅ | ✅ | — | — | — |
 | [键盘配置](/features/keyboard-config-v2) | 自定义按键布局与手势 | ✅ | — | — | — | — |
-| [按键外观](/features/keyboard-appearance) | 单键圆角与背景色 | ✅ | ✅ | — | — | — |
+| [按键外观](/features/keyboard-appearance) | 单键圆角与背景色、玻璃键盘 | ✅ | ✅ | — | — | — |
 | [设备互联](/device-link/) | 局域网直连同步剪贴板 | ✅ | ✅ | ✅（曦码·曜 / ximed） | ✅（内置） | ✅ |
 | [插件](/plugins/) | 插件安装、开发与测试 | ✅ | — | ✅ | ✅ | ✅ |
 

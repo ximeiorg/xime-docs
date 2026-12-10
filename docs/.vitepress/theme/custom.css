@@ -380,6 +380,7 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   gap: 0.5rem;
   padding: 0.82rem 1.85rem;
   border-radius: 999px;
+  font-family: inherit;
   font-size: clamp(0.95rem, 0.25vw + 0.88rem, 1.08rem);
   font-weight: 600;
   text-decoration: none;
@@ -1571,6 +1572,126 @@ html.x-home-view .VPNavBarMenuGroup .VPMenu .item:hover {
   color: #a8e6ff;
   background: rgba(111, 214, 255, 0.12);
   border: 1px solid rgba(111, 214, 255, 0.42);
+}
+
+/* ===== 首页「选择平台」下载弹窗 ===== */
+.x-dl-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  background: rgba(4, 5, 12, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.x-dl-panel {
+  /* 520px：保证 Android 行「GitHub 下载 + GitCode 国内镜像」两个按钮一行放得下 */
+  width: min(520px, 100%);
+  max-height: min(80vh, 640px);
+  overflow-y: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, #171622, #101018);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+  color: var(--x-text-1);
+  outline: none;
+}
+.x-dl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.2rem 0.7rem;
+}
+.x-dl-head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--x-text-1);
+}
+.x-dl-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--x-text-2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.x-dl-close:hover {
+  color: var(--x-text-1);
+  border-color: rgba(168, 143, 240, 0.55);
+}
+.x-dl-list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.3rem 1.2rem 1.2rem;
+}
+.x-dl-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+.x-dl-logo {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.x-dl-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--x-text-1);
+}
+.x-dl-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: linear-gradient(135deg, #a88ff0, #7b5fe0);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(143, 115, 226, 0.4);
+  transition: filter 0.2s ease;
+}
+.x-dl-btn:hover {
+  filter: brightness(1.08);
+}
+.x-dl-none {
+  flex: none;
+  font-size: 0.84rem;
+  color: var(--x-text-2);
+}
+
+/* 窄屏：下载按钮掉到第二行，不挤压平台名 */
+@media (max-width: 560px) {
+  .x-dl-item {
+    flex-wrap: wrap;
+  }
+}
+
+/* 弹窗过渡：仅遮罩淡入淡出 */
+.x-dl-enter-active,
+.x-dl-leave-active {
+  transition: opacity 0.2s ease;
+}
+.x-dl-enter-from,
+.x-dl-leave-to {
+  opacity: 0;
 }
 
 /* ===== 平台差异 Tabs（PlatTabs，文档页通用，跟随明暗主题） ===== */
