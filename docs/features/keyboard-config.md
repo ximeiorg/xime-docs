@@ -468,9 +468,9 @@ keyboard:
 
 > 完整示例与截图见 [键盘外观](keyboard-appearance.md)。
 
-### `keys.<id>` — 按键级外观（v3.5.0+）
+### `keys.<id>` — 按键级外观（v3.5.0+，文字色 v3.7.0+）
 
-除了 `keyboard.key.corner_radius` 的全局圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角与背景：
+除了 `keyboard.key.corner_radius` 的全局圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角、背景与文字颜色：
 
 ```yaml
 keyboard:
@@ -481,8 +481,10 @@ keyboard:
         background: accent          # 跟随当前主题强调色
       enter:
         corner_radius: 16
-        background: 0x9FEF86        # 固定色
-        background_dark: 0x2F5A2F
+        background: 0xFF90CAF9      # 固定色
+        background_dark: 0xFF1565C0
+        text_color: 0xFF0D3B66      # 显式文字色，优先于自动对比
+        text_color_dark: 0xFFFFE082
       delete:
         background: special
 ```
@@ -492,8 +494,10 @@ keyboard:
 | `corner_radius` | 整数 | 该键圆角（dp）；不写时沿用全局圆角 |
 | `background` | 颜色 / 主题色记号 | 该键背景色；不写时沿用主题按键底色 |
 | `background_dark` | 颜色 / 主题色记号 | 暗色模式背景；不写时若 `background` 是主题色记号，会自动取暗色主题对应色 |
+| `text_color` | 颜色 / 主题色记号 | 该键文字 / 图标颜色；不写时按背景亮度自动取深 / 浅色（`> 0.5` 用 `#202124`，否则 `#E8EAED`） |
+| `text_color_dark` | 颜色 / 主题色记号 | 暗色模式文字 / 图标颜色；不写时沿用 `text_color` |
 
-`background` / `background_dark` 支持：
+`background` / `background_dark` / `text_color` / `text_color_dark` 支持：
 
 - 固定颜色：`0xRRGGBB` / `0xAARRGGBB`
 - 主题色记号（随用户切换主题、亮暗模式自动变化）：
@@ -503,9 +507,9 @@ keyboard:
   - `keyboard`：键盘背景色
   - 可带 `theme.` 前缀，大小写不敏感
 
-> 按键级外观只写 `corner_radius` / `background` / `background_dark` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
+> 按键级外观只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
 >
-> 当前作用范围：26 键全键盘（含中英文）与数字 / 常用符号面板；九键、笔画、手写暂不支持按键级外观。
+> 作用范围（v3.7.0+）：26 键全键盘（含中英文）、数字 / 常用符号面板与手写键盘支持圆角、背景与文字色；九键、笔画支持背景与文字色，圆角仍沿用 `keyboard.key` 的键盘级设置。
 >
 > 完整教程与更多示例见 [按键外观与彩色键盘](keyboard-appearance.md)。
 
@@ -641,7 +645,7 @@ layout:
 在 `xime.custom.yaml` 中写同名 section 即可覆盖内置默认：
 
 - `layout.rows` 为**整段覆盖**：写了 `rows` 就需要给出完整的三行布局，而不是只写要改的一行
-- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出
+- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出
 - `schemas` 为**追加声明**（v2.8.6+）：为自定义方案接入合并键布局时，在其中声明方案 id（如 `schemas: [my_schema]`）
 
 ```yaml
@@ -654,7 +658,7 @@ keyboard:
 
 ## `keyboard.keys` — 键盘按键配置
 
-这是全键盘配置的核心部分，每个按键可以定义 4 种手势操作，也可以单独覆盖 `corner_radius` / `background` / `background_dark` 外观。`qwerty` 对应中文 26 键键盘，`qwerty_en` 对应英文 26 键键盘。
+这是全键盘配置的核心部分，每个按键可以定义 4 种手势操作，也可以单独覆盖 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 外观。`qwerty` 对应中文 26 键键盘，`qwerty_en` 对应英文 26 键键盘。
 
 ### 手势类型
 
@@ -831,7 +835,7 @@ earth: { tap: { label: "@language", action: "toggle_ascii" } }
 | [`msdouble/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/msdouble) | 微软双拼方案（v2.5.0+） | `layout.rows` 自定义键盘行布局、`button_layout: compact` |
 | [`shortcut/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/shortcut) | 快捷操作按键（最小示例） | 全选 / 剪切 / 复制 / 粘贴 / 段首段尾等编辑动作绑定下滑，仅含 `keyboard` 段，适合合并进现有配置 |
 | [`theme/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/theme) | 主题配色自定义 | zine 系列 5 套配色，`keyboard_background` 纯色 / 渐变 / 图片背景与 `dark_mode`，仅含 `color_schemes` 段 |
-| [`colorful/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/colorful) | 彩色键盘示例 | 26 键中英文 + 数字面板的按键级 `background` / `background_dark` / `corner_radius` |
+| [`colorful/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/colorful) | 斜向彩虹彩色键盘示例 | 全键盘、数字 / 常用符号面板、九键、笔画、手写的按键级背景与 `text_color` / `text_color_dark` 文字色，亮 / 暗两套斜向色带 |
 | [`theme_accent/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/theme_accent) | 按键跟随主题色 | `background: accent` / `primary` / `special` 等主题色记号，切换主题自动变化 |
 
 使用方式：在浏览器中打开对应目录下的 `xime.custom.yaml`，点击 `Raw` 按钮下载原始文件后，通过「浏览器导入」上传即可；也可以只复制其中需要的配置段（如 `color_schemes`、`keyboard`）合并到自己的 `xime.custom.yaml` 中。

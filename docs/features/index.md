@@ -27,7 +27,7 @@
 | [悬浮键盘](/features/floating-keyboard) | 可拖动的悬浮键盘 | ✅ | ✅ | — | — | — |
 | [工具栏自定义](/features/toolbar) | 候选栏工具栏按钮 | ✅ | ✅ | — | — | — |
 | [键盘配置](/features/keyboard-config-v2) | 自定义按键布局与手势 | ✅ | — | — | — | — |
-| [按键外观](/features/keyboard-appearance) | 单键圆角与背景色、玻璃键盘 | ✅ | ✅ | — | — | — |
+| [按键外观](/features/keyboard-appearance) | 单键圆角、背景与文字色、多布局配色、玻璃键盘 | ✅ | ✅ | — | — | — |
 | [设备互联](/device-link/) | 局域网直连同步剪贴板 | ✅ | ✅ | ✅（曦码·曜 / ximed） | ✅（内置） | ✅ |
 | [插件](/plugins/) | 插件安装、开发与测试 | ✅ | — | ✅ | ✅ | ✅ |
 
@@ -51,7 +51,7 @@
 - [悬浮键盘](/features/floating-keyboard) — 悬浮模式与拖动
 - [工具栏自定义](/features/toolbar) — 候选栏按钮
 - [键盘配置（新版）](/features/keyboard-config-v2) — 按键布局、手势与功能键（仅 Android）
-- [按键外观](/features/keyboard-appearance) — 单键圆角与背景色
+- [按键外观](/features/keyboard-appearance) — 单键圆角、背景色与文字色，覆盖全键盘、面板、九键、笔画与手写
 - [手写输入](/features/handwriting) — 手写识别模型（仅 Android）
 - [智能联想](/features/smart-prediction) / [智能纠错](/features/correction)
 

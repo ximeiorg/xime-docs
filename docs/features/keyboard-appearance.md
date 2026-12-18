@@ -5,9 +5,9 @@
 :::
 
 
-> **版本要求**：v3.5.0+
+> **版本要求**：v3.5.0+；按键级文字色 `text_color` / `text_color_dark` 以及九键 / 笔画 / 手写配色自 v3.7.0 起支持。
 
-Xime 支持在 `xime.custom.yaml` 里对单个按键设置圆角和背景。可以用它做彩色键盘、强调某个功能键，或者让按键跟随当前主题色。v3.6.0 起还支持整机「玻璃键盘」效果，见文末。
+Xime 支持在 `xime.custom.yaml` 里对单个按键设置圆角、背景和文字颜色。可以用它做彩色键盘、强调某个功能键，或者让按键跟随当前主题色。v3.6.0 起还支持整机「玻璃键盘」效果，见文末。
 
 ## 快速开始
 
@@ -26,6 +26,8 @@ keyboard:
         corner_radius: 16
         background: 0x9FEF86        # 固定色
         background_dark: 0x2F5A2F   # 暗色模式
+        text_color: 0xFF102A12      # 亮色模式文字
+        text_color_dark: 0xFFFFE082 # 暗色模式文字
       delete:
         background: special
 ```
@@ -39,10 +41,12 @@ keyboard:
 | `corner_radius` | 整数 | 该键圆角（dp）；不写时沿用 `keyboard.key` 的键盘级 / 全局圆角 |
 | `background` | 颜色 / 主题色记号 | 该键背景色；不写时沿用主题按键底色 |
 | `background_dark` | 颜色 / 主题色记号 | 暗色模式背景；不写时若 `background` 是主题色记号，会自动取暗色主题对应色 |
+| `text_color` | 颜色 / 主题色记号 | v3.7.0+，该键文字 / 图标的颜色；不写时按背景亮度自动选择深浅 |
+| `text_color_dark` | 颜色 / 主题色记号 | v3.7.0+，暗色模式文字 / 图标颜色；不写时沿用 `text_color` |
 
 ## 固定颜色
 
-`background` / `background_dark` 可以直接写十六进制颜色：
+背景和文字色都可以直接写十六进制颜色：
 
 ```yaml
 keyboard:
@@ -50,16 +54,40 @@ keyboard:
     keys:
       q: { background: 0xFFFF8A80 }
       w: { background: 0x80FFB74D }              # 带透明度
-      e: { background: 0xFFFFD54F, background_dark: 0xFFF57F17 }
+      e: { background: 0xFFFFD54F, background_dark: 0xFFF57F17,
+           text_color: 0xFF2B2100, text_color_dark: 0xFFFFF3C4 }
 ```
 
 - `0xRRGGBB`：不透明颜色
 - `0xAARRGGBB`：带透明度
 - 只写 `background` 时，暗色模式沿用同一个颜色；需要单独指定就写 `background_dark`
+- 文字色同理：只写 `text_color` 时暗色模式继续沿用这个颜色；两个都写可分别控制亮 / 暗模式
+
+## 文字颜色（v3.7.0+）
+
+给按键改了背景后，如果没有配置文字色，键面文字和图标会按**背景亮度自动选深 / 浅色**：相对亮度 `> 0.5` 用深色 `#202124`，否则用浅色 `#E8EAED`。
+
+想自己控制前景色，写 `text_color` / `text_color_dark` 即可。显式文字色会覆盖自动结果，**即使背景偏暗也可以指定深色字**（反之亦然）；不写或值无法解析时才回退自动对比。
+
+```yaml
+keyboard:
+  qwerty:
+    keys:
+      enter:
+        background: 0xFF90CAF9
+        background_dark: 0xFF1565C0
+        text_color: 0xFF0D3B66       # 浅蓝底配深海军蓝
+        text_color_dark: 0xFFFFE082  # 深蓝底配暖金黄
+      delete:
+        background: 0xFF37474F
+        text_color: 0xFFE3F2FD       # 暗底浅字也可以任意指定色值
+```
+
+> 文字色会同时作用于该键的文字和图标。自动对比只是省心默认值，不保证符合所有配色需求；显式颜色由配置者自行把握可读性。
 
 ## 跟随主题色
 
-如果写死颜色，用户切换主题后不会变化。把 `background` 写成主题色记号即可自动跟随：
+如果写死颜色，用户切换主题后不会变化。把 `background` / `background_dark` 或 `text_color` / `text_color_dark` 写成主题色记号即可自动跟随：
 
 | 记号 | 含义 |
 |------|------|
@@ -81,7 +109,7 @@ keyboard:
 
 - 大小写不敏感
 - 可以带 `theme.` 前缀，例如 `theme.accent`
-- 暗色模式下会自动取暗色主题的对应颜色；需要单独指定时再写 `background_dark`
+- 暗色模式下会自动取暗色主题的对应颜色；需要单独指定时再写 `background_dark` / `text_color_dark`
 
 ## 玻璃键盘（v3.6.0+）
 
@@ -124,12 +152,12 @@ keyboard:
 
 `keys.<id>` 原本是「整键替换」。为了避免彩色键盘把点按、上滑数字、长按候选弄丢，现在有两条规则：
 
-- **只写 `corner_radius` / `background` / `background_dark`**：保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`
+- **只写外观字段 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark`**：保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`
 - **同时写了任一行为字段**（`tap` / `swipe_*` / `long_press` / `width`）：仍按整键替换，未写的手势不会继承默认值
 
 ```yaml
 # 只改颜色：q 的上滑数字、长按候选都保留
-q: { background: accent }
+q: { background: accent, text_color: 0xFF202124 }
 
 # 改了手势：整键替换，需要把要保留的手势一并写上
 q: { tap: "q", swipe_up: "1", background: accent }
@@ -137,25 +165,40 @@ q: { tap: "q", swipe_up: "1", background: accent }
 
 ## 作用范围
 
-| 键盘 | 是否支持 |
-|------|----------|
-| 26 键全键盘（中文 / 英文） | ✅ |
-| 数字面板 | ✅ |
-| 常用符号面板 | ✅ |
-| 九键 T9 | ❌ |
-| 笔画 | ❌ |
-| 手写 | ❌ |
+| 键盘 | 背景 / 文字颜色 | 按键级圆角 |
+|------|------------------|------------|
+| 26 键全键盘（中文 / 英文） | ✅ | ✅ |
+| 数字面板 | ✅ | ✅ |
+| 常用符号面板 | ✅ | ✅ |
+| 九键 T9 | ✅ v3.7.0+ | 沿用键盘级圆角 |
+| 笔画 | ✅ v3.7.0+ | 沿用键盘级圆角 |
+| 手写 | ✅ v3.7.0+ | ✅ |
+
+九键、笔画、手写支持 `background` / `background_dark` / `text_color` / `text_color_dark`；它们的 `keys.<id>` 配置和各布局键 id 见 [键盘配置（新版）](keyboard-config-v2.md)。九键的 `candidates`、笔画的 `side_symbols` 也可以单独设色。
 
 ## 完整示例
 
 仓库里提供了三份可直接导入的配置：
 
-- [`config_examples/colorful`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/colorful)：26 键中英文 + 数字面板的彩色键盘
+- [`config_examples/colorful`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/colorful)：斜向彩虹彩色键盘，覆盖全键盘、九键、笔画、手写、数字与常用符号面板
 - [`config_examples/theme_accent`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/theme_accent)：按键跟随主题强调色
 - [`config_examples/glass`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/glass)：玻璃（半透明）键盘
 
+这份 **斜向彩虹渐变** 让 `q-a-z`、`w-s-x`、`e-d-c` … 每条斜带共用一个色相，从珊瑚红一路过渡到玫红；同一份配置同时提供亮 / 暗两套色带和显式文字色，可直接导入或作为自定义配色的起点。
+
+### colorful 实机效果
+
+<table>
+  <tr>
+    <td align="center"><img src="/Screenshot/colorful_full_light.png" width="240"><br><sub>26 键 · 亮色斜向彩虹</sub></td>
+    <td align="center"><img src="/Screenshot/colorful_full_dark.png" width="240"><br><sub>26 键 · 暗色斜向彩虹</sub></td>
+    <td align="center"><img src="/Screenshot/colorful_t9_dark.png" width="240"><br><sub>九键 · 暗色</sub></td>
+    <td align="center"><img src="/Screenshot/colorful_symbols_dark.png" width="240"><br><sub>常用符号面板 · 暗色</sub></td>
+  </tr>
+</table>
+
 ## 小提示
 
-- 按键背景改色后，键面文字会根据背景亮度自动选择深色或浅色。
+- 按键背景改色后，未配置文字色时键面文字会根据背景亮度自动选择深色或浅色；需要固定或反向搭配时用 `text_color` / `text_color_dark`。
 - 按键级圆角会同步应用到该键的阴影，不会出现「两种圆角叠在一起」。
 - 如果只想强调个别键（空格、回车、退格），优先用主题色记号，这样切换主题时不会破坏整体配色。

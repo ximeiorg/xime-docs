@@ -84,7 +84,7 @@ keyboard:             # 键盘配置
         - [a, s, d, f, g, h, j, k, l]
         - [shift, z, x, c, v, b, n, m, delete]
         - [mode_change, comma, space, earth, enter]
-    keys:                     # 决定行为/外观：每个键的手势与可选 corner_radius/background
+    keys:                     # 决定行为/外观：每个键的手势与可选圆角/背景/文字颜色
       q: { tap: "q", swipe_up: "1" }
       shift: { width: 1.4, tap: { action: command, value: shift_single }, double_tap: { action: command, value: shift_caps } }
       space: { width: 3, tap: { action: space }, long_press: { values: [ { action: voice } ] } }
@@ -766,6 +766,10 @@ keyboard:
 | `key_text_color` / `key_text_color_dark` | 十六进制 | 按键文字颜色（亮色 / 暗色） |
 | `candidate_text_color` / `candidate_text_color_dark` | 十六进制 | 候选文字颜色（亮色 / 暗色） |
 
+> `key_text_color` 是全局按键文字色，特殊键在亮背景分支会复用它；按键级 `text_color` / `text_color_dark` 的优先级更高，详见下文「`keys.<id>` — 按键级外观」。
+>
+> 未按键级覆盖的特殊键（`shift` / `delete` / `enter` 等）没有单独的全局文字色配置：文字会根据 `special_key_bg_color` / `special_key_bg_color_dark` 的相对亮度自动选择——`> 0.5` 时用当前模式的按键文字色，`≤ 0.5` 时固定用 `#E8EAED`。想让特殊键在任意背景上使用指定文字色，请在该键的 `keys.<id>` 中写 `text_color` / `text_color_dark`。
+
 ### `keyboard.key` — 按键样式配置
 
 用于配置按键的圆角半径与键间距，支持按键盘单独覆盖与平板设备档覆盖。
@@ -792,9 +796,9 @@ keyboard:
 
 内置默认已为平板档配置 `t9_tablet` / `stroke_tablet` / `number_tablet` / `symbol_tablet` 的 4/6dp 键间距，在 `xime.custom.yaml` 写同名键即可调整。
 
-### `keys.<id>` — 按键级外观（v3.5.0+）
+### `keys.<id>` — 按键级外观（v3.5.0+，文字色 v3.7.0+）
 
-除了 `keyboard.key.corner_radius` 的全局/键盘级圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角与背景：
+除了 `keyboard.key.corner_radius` 的全局/键盘级圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角、背景与文字颜色：
 
 ```yaml
 keyboard:
@@ -805,8 +809,10 @@ keyboard:
         background: accent          # 跟随当前主题强调色
       enter:
         corner_radius: 16
-        background: 0x9FEF86        # 固定色
+        background: 0xFF90CAF9      # 固定色
         background_dark: 0x2F5A2F
+        text_color: 0xFF0D3B66      # 显式文字色，优先于自动对比
+        text_color_dark: 0xFFFFE082
       delete:
         background: special
 ```
@@ -816,8 +822,10 @@ keyboard:
 | `corner_radius` | 整数 | 该键圆角（dp）；不写时沿用键盘级 / 全局圆角 |
 | `background` | 颜色 / 主题色记号 | 该键背景色；不写时沿用主题按键底色 |
 | `background_dark` | 颜色 / 主题色记号 | 暗色模式背景；不写时若 `background` 是主题色记号，会自动取暗色主题对应色 |
+| `text_color` | 颜色 / 主题色记号 | 该键文字 / 图标颜色；不写时按背景亮度自动取深 / 浅色 |
+| `text_color_dark` | 颜色 / 主题色记号 | 暗色模式文字 / 图标颜色；不写时沿用 `text_color` |
 
-`background` / `background_dark` 支持：
+`background` / `background_dark` / `text_color` / `text_color_dark` 都支持：
 
 - 固定颜色：`0xRRGGBB` / `0xAARRGGBB`
 - 主题色记号（随用户切换主题、亮暗模式自动变化）：
@@ -827,9 +835,19 @@ keyboard:
   - `keyboard`：键盘背景色
   - 可带 `theme.` 前缀，大小写不敏感
 
-> 按键级外观只写 `corner_radius` / `background` / `background_dark` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
+文字 / 图标的取色规则：
+
+- **显式优先**：写了有效的 `text_color`（暗色模式优先 `text_color_dark`，否则沿用 `text_color`）就用它，不限制深浅，即使与背景同色系也照写照用。
+- **自动回退**：配置了该键背景但没写文字色（或值无法解析）时，才按该键背景的相对亮度自动选择——`> 0.5` 用 `#202124`，否则用 `#E8EAED`；背景和文字色都没配则沿用主题默认。
+- **只改前景**：可以只写 `text_color` 而不写背景，直接改默认底色上的文字 / 图标色。
+- **同时覆盖普通键与特殊键**：文字色同时作用于该键的键面字符和图标；未单独配置的键仍走主题默认。
+
+> 按键级外观只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
 >
-> 当前作用范围：26 键全键盘（含中英文）与数字 / 常用符号面板；九键、笔画、手写暂不支持按键级外观。
+> **作用范围（v3.7.0+）**：
+> - 26 键全键盘（含中英文）、数字 / 常用符号面板：`corner_radius`、背景、文字颜色全部支持。
+> - 手写键盘：`corner_radius`、背景、文字颜色全部支持。
+> - 九键（T9）、笔画：支持背景、文字颜色（含 `_dark`）；`corner_radius` 仍沿用 `keyboard.key` 的键盘级圆角。
 >
 > 完整教程与更多示例见 [按键外观与彩色键盘](keyboard-appearance.md)。
 
@@ -989,7 +1007,8 @@ keyboard:
 - **长按**：`keys.<id>.long_press` 为气泡候选（内置 2=A/B/C……9=W/X/Y/Z、"1" 无长按）；配置后每项可用 `action` 触发任意动作，"1" 也能拥有长按候选；
 - **手势**：`swipe_up` / `swipe_down` / `swipe_left` / `swipe_right` 可配；内置默认为上滑直接输入键面数字（无需切数字键盘），空格键上滑直接输入 `0`，下滑未绑定动作；
 - **提示与气泡**：`display` 只管静态提示位置（`key` 画在键面角标、`bubble` 不画键面留给气泡），`bubble` 独立控制运行时是否弹气泡（默认 `true`）。内置上滑为 `display: "key"` + `bubble: false`（数字作角标、拖动不弹气泡），想要拖动气泡自行改为 `bubble: true`；
-- **键级整体替换**：覆盖某个数字键时，键面/长按/手势要在同一条里写全，漏写的字段回退代码内置兜底；
+- **按键级配色（v3.7.0+）**：`keys.<id>` 支持 `background` / `background_dark` / `text_color` / `text_color_dark`，可用键包括数字 `"1"`~`"9"`、自定义键以及功能键 `candidates`（左侧候选 / 符号面板）、`symbol`、`number`、`space`、`earth`、`delete`、`clear`、`enter`；只写这些外观字段时会保留内置的键面、长按与手势，与全键盘的 style-only 合并规则一致。九键暂不支持按键级 `corner_radius`，圆角沿用 `keyboard.key`。
+- **键级整体替换**：覆盖某个键的手势、键面文字或长按等行为字段时，要在同一条里写全要保留的内容，漏写的字段回退代码内置兜底；
 - 字母值建议加引号：YAML 会把裸的 `Y` / `N` 解析成布尔值。
 
 #### `side_symbols` — 左侧快捷符号栏
@@ -1034,6 +1053,45 @@ keyboard:
 - `display` / `bubble` 的语义与九键数字键相同（`key` 画键面角标、`bubble: false` 拖动不弹气泡）；
 - 左侧快捷符号列（常显，超过 3 个时滚动显示）用同路径的 `side_symbols` 覆盖，未配置时使用内置默认值（`。？！~`）；方案绑定内置为 `[stroke]`。
 
+#### 按键级配色（v3.7.0+）
+
+笔画键盘的 `keyboard.stroke.keys` 也支持 `background` / `background_dark` / `text_color` / `text_color_dark`。九个主键 id 为键面标签：`"一"`、`"丨"`、`"丿"`、`"丶"`、`"乛"`、`"*"`、`"分词"`、`"，"`、`"英"`；功能键可用 `symbol`（左下「符号」）、`number`（`123`）、`space`、`"."`（句号）、`delete`、`clear`（重输）、`enter`（确定）。
+
+> 「分词」「英」的 id 跟随界面语言（繁体中文下为 `"分詞"`），其余笔画键 id 是固定符号；功能键 id 用上面的英文名，不随语言变化。
+
+左侧常显的符号栏可用 `side_symbols` 作为键 id 单独设置整块面板的背景与文字色：
+
+```yaml
+keyboard:
+  stroke:
+    keys:
+      "一": { background: 0xFFFF8A80, text_color: 0xFF202124, background_dark: 0xFFB71C1C, text_color_dark: 0xFFFFFFFF }
+      side_symbols: { background: 0xFFF48FB1, background_dark: 0xFF880E4F, text_color: 0xFF202124, text_color_dark: 0xFFFFFFFF }
+      enter: { background: 0xFF90CAF9, background_dark: 0xFF1565C0, text_color: 0xFF202124, text_color_dark: 0xFFFFFFFF }
+```
+
+- 只写上述颜色字段时保留笔画键原有的手势；与其他布局一样，省略文字色会按背景亮度自动选深 / 浅色；
+- `corner_radius` 在笔画键盘暂不生效，圆角仍沿用 `keyboard.key` 的键盘级设置。
+
+### `keyboard.handwriting` — 手写键盘按键配色（v3.7.0+）
+
+手写键盘除方案绑定外，还可在 `keyboard.handwriting.keys` 通过键 id 指定右侧标点列与底栏按钮的圆角、背景和文字颜色：
+
+- 右侧标点列（自上而下）：`"，"`、`"。"`、`"？"`、`"！"`、`delete`（删除）；
+- 底栏（自左向右）：`symbol`（符号）、`number`（123）、`space`（空格）、`ime_switch`（ABC / 中英切换）、`enter`（换行）。
+
+```yaml
+keyboard:
+  handwriting:
+    keys:
+      "，": { background: 0xFF4DD0E1, background_dark: 0xFF00838F, text_color: 0xFF202124, text_color_dark: 0xFFFFFFFF }
+      delete: { background: 0xFFF48FB1, background_dark: 0xFF880E4F, text_color: 0xFF202124, text_color_dark: 0xFFFFFFFF }
+      space: { corner_radius: 22, background: 0xFF81C784, background_dark: 0xFF2E7D32, text_color: 0xFF202124, text_color_dark: 0xFFFFFFFF }
+      enter: { background: 0xFF90CAF9, background_dark: 0xFF1565C0, text_color: 0xFF202124, text_color_dark: 0xFFFFFFFF }
+```
+
+手写按钮支持完整的 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark`；未配置的按钮继续用主题默认配色，手写笔迹颜色仍由主题的按键文字色决定。
+
 ### `keyboard.qwerty_14` / `qwerty_17` / `qwerty_18` — 合并键布局
 
 为拼音 14 键 / 17 键 / 18 键方案提供的专用键盘布局。内置方案通过 `schemas` 声明绑定（见上文「键盘布局绑定声明」），选用对应方案时自动启用对应布局；英文键盘不受影响（切换英文后仍是标准 26 键）。
@@ -1072,7 +1130,7 @@ layout:
 在 `xime.custom.yaml` 中写同名 section 即可覆盖内置默认：
 
 - `layout.rows` 为**整段覆盖**：写了 `rows` 就需要给出完整的行布局，而不是只写要改的一行；
-- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出；
+- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出；
 - `schemas` 为**追加声明**：为自定义方案接入合并键布局时，在其中声明方案 id（如 `schemas: [my_schema]`）。
 
 ```yaml
@@ -1166,7 +1224,7 @@ keyboard:
 | [`msdouble/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/msdouble) | 微软双拼方案 | `layout.rows` 自定义键盘行布局、`button_layout: compact` |
 | [`shortcut/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/shortcut) | 快捷操作按键（最小示例） | 全选 / 剪切 / 复制 / 粘贴 / 段首段尾等编辑动作绑定下滑，仅含 `keyboard` 段 |
 | [`theme/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/theme) | 主题配色自定义 | zine 系列 5 套配色，`keyboard_background` 纯色 / 渐变 / 图片背景与 `dark_mode`，仅含 `color_schemes` 段 |
-| [`colorful/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/colorful) | 彩色键盘示例 | 26 键中英文 + 数字面板的按键级 `background` / `background_dark` / `corner_radius` |
+| [`colorful/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/colorful) | 斜向彩虹彩色键盘示例 | 全键盘、数字 / 常用符号面板、九键、笔画、手写的按键级背景与 `text_color` / `text_color_dark` 文字色；亮 / 暗两套斜向色带，`q-a-z`、`w-s-x`、`e-d-c` … 逐带渐变；全键盘与面板示例带按键级圆角 |
 | [`theme_accent/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/theme_accent) | 按键跟随主题色 | `background: accent` / `primary` / `special` 等主题色记号，切换主题自动变化 |
 
 使用方式：在浏览器中打开对应目录下的 `xime.custom.yaml`，点击 `Raw` 下载原始文件后，通过「浏览器导入」上传即可；也可以只复制其中需要的配置段（如 `color_schemes`、`keyboard`）合并到自己的 `xime.custom.yaml` 中。
