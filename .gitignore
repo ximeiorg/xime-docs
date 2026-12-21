@@ -1,10 +1,10 @@
 # Dependencies
 node_modules/
 .zcode/
-# VitePress build output
-docs/.vitepress/dist
-docs/.vitepress/cache
-docs/.vitepress/.temp
+# VitePress build output / cache（任意子目录里的都忽略）
+**/.vitepress/dist/
+**/.vitepress/cache/
+**/.vitepress/.temp/
 # pageMarkdown 插件产物（复制本页 Markdown）
 docs/dist/
 

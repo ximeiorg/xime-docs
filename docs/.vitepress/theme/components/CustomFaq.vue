@@ -1,5 +1,8 @@
 <template>
-  <div class="x-home">
+  <div class="x-home" ref="homeRef">
+    <!-- 整页水波纹：真实 DOM 子树交给 WebGL 抓取折射，画布/键帽由 HeroWater 管理 -->
+    <HeroWater :hero="homeRef" :target="homePaintRef" />
+    <div class="x-home-paint" ref="homePaintRef">
     <div class="x-hero-bg" aria-hidden="true">
       <div class="x-blob x-blob-1"></div>
       <div class="x-blob x-blob-2"></div>
@@ -139,6 +142,7 @@
     </section>
 
     <div class="x-footer-gap"></div>
+    </div>
   </div>
 </template>
 
@@ -147,6 +151,11 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useImmersivePage, spotlightMove } from '../immersive'
 import { videos } from '../faqVideos'
 import { data as faqs } from '../faq.data'
+import HeroWater from './HeroWater.vue'
+
+// 整页水波纹：homeRef 为根节点（高度/事件宿主），homePaintRef 为被 canvas 抓取的真实 DOM 子树
+const homeRef = ref<HTMLElement | null>(null)
+const homePaintRef = ref<HTMLElement | null>(null)
 
 useImmersivePage()
 

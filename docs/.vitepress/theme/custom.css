@@ -138,6 +138,12 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   --x-brand: #A88FF0;
   --x-brand-deep: #8F73E2;
   --x-accent: #6FD6FF;
+  /* 水面着色器的取色（空格分隔的 RGB 0~255）：冷蓝辉光 / 背光面 / 墨迹对比基准 */
+  --x-water-blue: 143 168 255;
+  --x-water-shade: 135 148 198;
+  --x-water-ground: 6 7 15;
+  /* 键帽层高度，由首页脚本按 hero 实际高度回填 */
+  --x-hero-h: calc(100vh - var(--vp-nav-height, 64px));
   /* 容器宽度随视口放大：小屏仍是 1152，宽屏最多到 1360，避免大显示器上内容缩成一条 */
   --x-max-w: clamp(1152px, 74vw, 1360px);
   position: relative;
@@ -154,6 +160,27 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
 .x-hero {
   position: relative;
   overflow: hidden;
+  /* 水面着色器的取色（空格分隔的 RGB 0~255）：冷蓝辉光 / 背光面 / 墨迹对比基准 */
+  --x-water-blue: 143 168 255;
+  --x-water-shade: 135 148 198;
+  --x-water-ground: 6 7 15;
+}
+/* 整页可绘制子树：平时是普通流内元素；启用 HTML-in-Canvas 后整棵被搬进 canvas 作为真实纹理源 */
+.x-home-paint {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+/* 编码流键帽层：独立于被抓取的 DOM，固定在首屏范围，正常走合成器动画 */
+.x-keys-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--x-hero-h);
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 .x-hero-bg {
   position: absolute;
@@ -227,11 +254,40 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   .x-pointer-glow { display: none; }
 }
 
+/* ===== Hero 水面波纹（HeroWater，WebGL2 + HTML-in-Canvas） =====
+   默认隐藏；只有脚本确认浏览器支持把 DOM 抓成纹理并挂上 data-surface 后才显示。
+   不支持的环境保持普通 DOM，视觉与交互完全不变。 */
+.x-water-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.x-water-canvas[data-surface] { display: block; z-index: 1; }
+/* 兜底模式（无 HTML-in-Canvas 的实验接口）：视口固定的深色水面铺在最底层，真实 DOM 仍留在上层 */
+.x-home.x-home-water-overlay > .x-water-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.x-home.x-home-water-overlay > .x-keys-layer { z-index: 1; }
+.x-home.x-home-water-overlay .x-hero-bg { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .x-water-canvas { display: none; }
+}
+
 /* 编码流：字根沿一条向上偏左的斜线缓慢流过，只占右半屏 */
 .x-keys {
   position: absolute;
   inset: 0;
+  z-index: 0;
   overflow: hidden;
+  pointer-events: none;
   transform: translate3d(0, calc(var(--sy, 0) * 0.16px), 0);
   will-change: transform;
 }
@@ -1309,6 +1365,50 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
 @keyframes xCardIn {
   from { opacity: 0; transform: translateY(30px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 整页真实 DOM 抓取折射时的性能策略 =====
+   捕获模式下整棵首页 DOM 是一张 GPU 纹理；标题流光、呼吸点、光晕漂移、入场过渡等
+   装饰性 CSS 动画若持续重绘，会逼着浏览器每个动画帧重传整张长页快照，造成滚动后画面发暗/掉帧。
+   这里停掉装饰循环与滚动入场过渡，让内容始终完整可见；Vue 驱动的打字、预览切换、
+   卡片 hover、键帽浮动（键帽在捕获子树之外）全部保留。仅命中真实折射的 .x-water-on。 */
+.x-home.x-water-on .x-blob,
+.x-home.x-water-on .x-title-shine,
+.x-home.x-water-on .x-caret,
+.x-home.x-water-on .x-pulse-dot,
+.x-home.x-water-on .x-phone-halo,
+.x-home.x-water-on .x-hero-shot,
+.x-home.x-water-on .x-hero-shot-wrap,
+.x-home.x-water-on .x-scroll-hint span,
+.x-home.x-water-on .x-hero-text,
+.x-home.x-water-on .x-hero-phone,
+.x-home.x-water-on .xidx-eyebrow,
+.x-home.x-water-on .xidx-sub,
+.x-home.x-water-on .xidx-desc,
+.x-home.x-water-on .xidx-updated,
+.x-home.x-water-on .xidx-stats,
+.x-home.x-water-on .xidx-actions,
+.x-home.x-water-on .x-preview-window {
+  animation: none !important;
+}
+.x-home.x-water-on .x-platforms,
+.x-home.x-water-on .x-features,
+.x-home.x-water-on .x-schemes,
+.x-home.x-water-on .x-cta,
+.x-home.x-water-on .xidx-section {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.x-home.x-water-on .x-glass-card,
+.x-home.x-water-on .x-glass-card.x-card-visible,
+.x-home.x-water-on .xidx-section.x-visible .x-glass-card {
+  animation: none !important;
+  opacity: 1 !important;
+}
+.x-home.x-water-on .xp-fade-enter-active,
+.x-home.x-water-on .xp-fade-leave-active {
+  transition: none !important;
 }
 
 /* ===== 尊重减少动态偏好 ===== */

@@ -1,15 +1,12 @@
 <template>
-  <div class="x-home">
-
-    <!-- ===== Hero ===== -->
-    <section class="x-hero" ref="heroRef">
-      <div class="x-hero-bg" aria-hidden="true">
-        <div class="x-blob x-blob-1"></div>
-        <div class="x-blob x-blob-2"></div>
-        <div class="x-blob x-blob-3"></div>
-        <div class="x-grid-overlay"></div>
-        <div class="x-pointer-glow"></div>
-        <div class="x-keys">
+  <div class="x-home" ref="homeRef">
+    <!--
+      编码流键帽留在水面纹理之外：50 个持续浮动的半透明键帽如果一起被抓进 GPU 纹理，
+      每次浮动都要重传整张快照，实测帧率会掉到十几帧。它们作为底层背景继续正常动画，
+      透明的水面画布盖在上面，折射/辉光仍然作用于其上的全部真实前景。
+    -->
+    <div class="x-keys-layer" aria-hidden="true">
+        <div class="x-keys" aria-hidden="true">
           <span
             v-for="k in keys"
             :key="k.id"
@@ -28,6 +25,18 @@
             }"
           >{{ k.label }}</span>
         </div>
+    </div>
+    <!-- 水波纹：默认把整棵 .x-home-paint 真实 DOM 交给 WebGL 折射，从首屏到 CTA 都随水波扭曲 -->
+    <HeroWater :hero="homeRef" :target="homePaintRef" />
+    <div class="x-home-paint" ref="homePaintRef">
+    <!-- ===== Hero ===== -->
+    <section class="x-hero" ref="heroRef">
+      <div class="x-hero-bg" aria-hidden="true">
+        <div class="x-blob x-blob-1"></div>
+        <div class="x-blob x-blob-2"></div>
+        <div class="x-blob x-blob-3"></div>
+        <div class="x-grid-overlay"></div>
+        <div class="x-pointer-glow"></div>
       </div>
 
       <div class="x-hero-inner">
@@ -198,6 +207,8 @@
 
     <!-- footer 间距 -->
     <div class="x-footer-gap"></div>
+    </div>
+    <!-- /.x-home-paint 整页可绘制子树结束；弹窗留在外面，保持 fixed 定位不受纹理布局影响 -->
 
     <!-- ===== 平台下载弹窗 ===== -->
     <Transition name="x-dl">
@@ -241,6 +252,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import PcCandidateBar from './PcCandidateBar.vue'
+import HeroWater from './HeroWater.vue'
 
 const platforms = [
   {
@@ -477,6 +489,10 @@ let cardObserver: IntersectionObserver | null = null
 
 // ---- Hero 背景：滚动视差 + 指针柔光 ----
 const heroRef = ref<HTMLElement | null>(null)
+/** 整个首页根节点：整页水面模式的高度 / 样式 / 指针事件宿主 */
+const homeRef = ref<HTMLElement | null>(null)
+/** 被水面抓取的真实 DOM 子树（首屏、平台、特色、方案、CTA 全在里面；键帽和水面画布在外面） */
+const homePaintRef = ref<HTMLElement | null>(null)
 let heroRaf = 0
 let pointerRaf = 0
 const pointerPos = { x: 0, y: 0 }
@@ -492,7 +508,10 @@ function applyHeroScroll(): void {
   if (!el) return
   // 只取 hero 可视范围内的位移，滚出首屏后不再更新，省一次布局读取
   const y = Math.min(window.scrollY, el.offsetHeight)
-  el.style.setProperty('--sy', String(Math.round(y)))
+  // --sy / --x-hero-h 供键帽层与点阵读取；键帽层挂在 .x-home 根节点上，所以变量也写在根节点
+  const root = homeRef.value ?? el
+  root.style.setProperty('--sy', String(Math.round(y)))
+  root.style.setProperty('--x-hero-h', `${el.offsetHeight}px`)
 }
 
 function onHeroScroll(): void {

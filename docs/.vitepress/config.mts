@@ -9,7 +9,7 @@ const SRC_DIR = fileURLToPath(new URL('..', import.meta.url))
 const INDEX_PAGES: Record<string, { field: string; path: string }> = {
   'plugin-list.md': { field: 'pluginIndex', path: '/plugins/v2/index.yaml' },
   'rime-list.md': { field: 'rimeIndex', path: '/rimes/index.yaml' },
-  'model-list.md': { field: 'modelIndex', path: '/models/index.yaml' },
+  'model-list.md': { field: 'modelIndex', path: '/models/mnn/index.yaml' },
   'layout-list.md': { field: 'layoutIndex', path: '/layouts/index.yaml' }
 }
 
