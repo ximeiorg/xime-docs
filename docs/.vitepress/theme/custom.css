@@ -131,10 +131,10 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
    ============================================================ */
 .x-home {
   --x-bg: #06070f;
-  --x-line: rgba(255, 255, 255, 0.08);
-  --x-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
-  --x-text-1: #eef0fa;
-  --x-text-2: rgba(233, 236, 255, 0.62);
+  --x-line: rgba(255, 255, 255, 0.11);
+  --x-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.026));
+  --x-text-1: #f1f2fc;
+  --x-text-2: rgba(233, 236, 255, 0.72);
   --x-brand: #A88FF0;
   --x-brand-deep: #8F73E2;
   --x-accent: #6FD6FF;
@@ -298,12 +298,12 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   align-items: center;
   justify-content: center;
   border-radius: 20%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
     inset 0 -2px 0 rgba(255, 255, 255, 0.05),
     0 8px 22px rgba(0, 0, 0, 0.32);
-  color: rgba(233, 236, 255, 0.78);
+  color: rgba(233, 236, 255, 0.72);
   font-weight: 700;
   white-space: nowrap;
   animation: xCodeFloat linear infinite;
@@ -349,7 +349,7 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--x-line);
   backdrop-filter: blur(10px);
-  margin-bottom: 1.6rem;
+  margin-bottom: 1.35rem;
 }
 .x-pulse-dot {
   width: 8px; height: 8px;
@@ -365,11 +365,21 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
 }
 
 .x-hero-eyebrow {
-  font-size: clamp(0.8rem, 0.3vw + 0.72rem, 0.95rem);
-  font-weight: 700;
-  letter-spacing: 0.42em;
-  color: var(--x-brand);
-  margin-bottom: clamp(0.5rem, 0.8vw, 0.85rem);
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: clamp(0.7rem, 0.22vw + 0.64rem, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  color: rgba(190, 170, 255, 0.82);
+  margin-bottom: clamp(0.5rem, 0.8vw, 0.8rem);
+}
+.x-hero-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 143, 240, 0.75));
 }
 
 .x-hero-title {
@@ -447,7 +457,7 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   background: linear-gradient(135deg, #a88ff0, #7b5fe0);
   color: #fff !important;
   border: none;
-  box-shadow: 0 6px 26px rgba(143, 115, 226, 0.45);
+  box-shadow: 0 6px 24px rgba(143, 115, 226, 0.38);
 }
 .x-btn-primary:hover {
   transform: translateY(-2px);
@@ -455,9 +465,9 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   filter: brightness(1.08);
 }
 .x-btn-glass {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.045);
   color: var(--x-text-1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   backdrop-filter: blur(10px);
 }
 .x-btn-glass:hover {
@@ -468,6 +478,11 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
 }
 .x-btn svg {
   flex: 0 0 auto;
+}
+.x-home a:focus-visible,
+.x-home button:focus-visible {
+  outline: 2px solid rgba(190, 170, 255, 0.9);
+  outline-offset: 3px;
 }
 
 /* ---- 右侧手机 ---- */
@@ -564,6 +579,26 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
 }
 .x-section-head > .x-section-label {
   margin-bottom: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(190, 170, 255, 0.86);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  gap: 0.8rem;
+}
+.x-section-head > .x-section-label::before,
+.x-section-head > .x-section-label::after {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 143, 240, 0.7));
+}
+.x-section-head > .x-section-label::after {
+  transform: scaleX(-1);
 }
 .x-section-title {
   font-size: clamp(1.9rem, 1.5vw + 1.4rem, 2.9rem);
@@ -656,16 +691,20 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
-  background: linear-gradient(135deg, rgba(168, 143, 240, 0.28), rgba(143, 115, 226, 0.14));
-  border: 1px solid rgba(168, 143, 240, 0.3);
-  border-radius: 13px;
-  margin-bottom: 0.95rem;
-  transition: transform 0.3s ease;
-  box-shadow: 0 6px 20px rgba(143, 115, 226, 0.22);
+  font-size: 23px;
+  color: #e9deff;
+  background: linear-gradient(135deg, rgba(168, 143, 240, 0.3), rgba(123, 95, 224, 0.13));
+  border: 1px solid rgba(168, 143, 240, 0.32);
+  border-radius: 14px;
+  margin-bottom: 1rem;
+  transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  box-shadow: 0 6px 20px rgba(143, 115, 226, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .x-feature-card:hover .x-feature-icon {
-  transform: scale(1.1) rotate(-5deg);
+  color: #fff;
+  transform: scale(1.08);
+  border-color: rgba(188, 168, 255, 0.55);
+  background: linear-gradient(135deg, rgba(168, 143, 240, 0.4), rgba(123, 95, 224, 0.2));
 }
 
 .x-feature-card h3 {
@@ -781,29 +820,34 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
 .x-cta-card {
   position: relative;
   text-align: center;
-  border-radius: 24px;
-  padding: clamp(3rem, 4vw + 2rem, 5.5rem) clamp(1.5rem, 3vw, 3rem);
+  border-radius: 28px;
+  padding: clamp(3.4rem, 4.5vw + 2rem, 6rem) clamp(1.5rem, 3vw, 3.4rem);
   border: 1px solid transparent;
   background:
-    linear-gradient(180deg, rgba(20, 22, 42, 0.9), rgba(10, 11, 26, 0.95)) padding-box,
-    linear-gradient(120deg, rgba(168, 143, 240, 0.65), rgba(111, 214, 255, 0.3), rgba(168, 143, 240, 0.65)) border-box;
+    radial-gradient(ellipse 72% 58% at 50% 0%, rgba(168, 143, 240, 0.2), transparent 72%) padding-box,
+    linear-gradient(180deg, rgba(23, 24, 50, 0.96), rgba(9, 10, 25, 0.98)) padding-box,
+    linear-gradient(120deg, rgba(168, 143, 240, 0.85), rgba(111, 214, 255, 0.42), rgba(168, 143, 240, 0.85)) border-box;
+  box-shadow:
+    0 34px 90px -34px rgba(86, 59, 196, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 .x-cta-glow {
   position: absolute;
-  top: -120px;
+  top: -150px;
   left: 50%;
   transform: translateX(-50%);
-  width: 480px;
-  height: 240px;
-  background: radial-gradient(ellipse, rgba(143, 115, 226, 0.4), transparent 70%);
-  filter: blur(50px);
+  width: 620px;
+  height: 300px;
+  background: radial-gradient(ellipse, rgba(143, 115, 226, 0.56), rgba(111, 214, 255, 0.14) 46%, transparent 72%);
+  filter: blur(46px);
   pointer-events: none;
 }
 .x-cta-title {
   position: relative;
-  font-size: clamp(2rem, 1.4vw + 1.6rem, 2.8rem);
+  font-size: clamp(2.05rem, 1.5vw + 1.6rem, 2.95rem);
   font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.35;
   color: var(--x-text-1);
   margin-bottom: 0.8rem;
@@ -812,7 +856,9 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
   position: relative;
   font-size: clamp(1rem, 0.35vw + 0.9rem, 1.15rem);
   color: var(--x-text-2);
-  margin-bottom: 2rem;
+  max-width: 620px;
+  margin: 0 auto 2.1rem;
+  line-height: 1.75;
 }
 .x-cta-actions {
   position: relative;
@@ -1573,11 +1619,17 @@ a.x-feature-card p {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
-  background: linear-gradient(135deg, rgba(168, 143, 240, 0.28), rgba(143, 115, 226, 0.14));
-  border: 1px solid rgba(168, 143, 240, 0.3);
-  border-radius: 13px;
-  box-shadow: 0 6px 20px rgba(143, 115, 226, 0.22);
+  font-size: 24px;
+  color: #e9deff;
+  background: linear-gradient(135deg, rgba(168, 143, 240, 0.3), rgba(123, 95, 224, 0.13));
+  border: 1px solid rgba(168, 143, 240, 0.32);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(143, 115, 226, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.x-plat-card:hover .x-plat-logo {
+  transform: scale(1.08);
+  border-color: rgba(188, 168, 255, 0.55);
 }
 .x-plat-status {
   font-size: 0.72rem;
@@ -1744,8 +1796,18 @@ html.x-home-view .VPNavBarMenuGroup .VPMenu .item:hover {
   background: rgba(255, 255, 255, 0.035);
 }
 .x-dl-logo {
-  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  font-size: 19px;
   line-height: 1;
+  color: #e9deff;
+  background: rgba(168, 143, 240, 0.12);
+  border: 1px solid rgba(168, 143, 240, 0.22);
 }
 .x-dl-name {
   flex: 1;
@@ -2070,4 +2132,39 @@ html.x-home-view .VPNavBarMenuGroup .VPMenu .item:hover {
 @media (max-width: 560px) {
   .xsf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xsf-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* ===== 沉浸式首页导航兜底（生产构建的 scoped 高优先级规则在浅色系统下会把导航染白） ===== */
+html.x-home-view .VPNavBar {
+  --vp-nav-bg-color: rgba(6, 7, 15, 0.82) !important;
+  color: var(--vp-c-text-1);
+}
+html.x-home-view:not(.x-nav-scrolled) .VPNavBar,
+html.x-home-view:not(.x-nav-scrolled) .VPNavBar.top {
+  background: rgba(6, 7, 15, 0.82) !important;
+  background-color: rgba(6, 7, 15, 0.82) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+  /* 与整页水纹捕获同帧启动时，过渡可能停在首帧白色；导航配色直接切换，不参与过渡 */
+  transition: none !important;
+}
+html.x-home-view .VPNavBar { transition: none !important; }
+html.x-home-view:not(.x-nav-scrolled) .VPNavBar .wrapper,
+html.x-home-view:not(.x-nav-scrolled) .VPNavBar .content-body,
+html.x-home-view:not(.x-nav-scrolled) .VPNavBar .container {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html.x-home-view .VPNavBar .title,
+html.x-home-view .VPNavBar .title span {
+  color: var(--vp-c-text-1) !important;
+}
+html.x-home-view .VPNavBar .VPNavBarMenuLink {
+  color: var(--vp-c-text-1);
+}
+html.x-home-view .VPNavBar .VPNavBarMenuLink.active {
+  color: var(--vp-c-brand-1);
 }

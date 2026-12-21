@@ -126,7 +126,7 @@
           @mousemove="onCardMove"
         >
           <div class="x-plat-head">
-            <span class="x-plat-logo">{{ p.logo }}</span>
+            <span class="x-plat-logo"><AppIcon :name="p.icon" /></span>
             <span class="x-plat-status" :class="p.statusClass">{{ p.status }}</span>
           </div>
           <h3>{{ p.name }}</h3>
@@ -153,7 +153,7 @@
           ref="featureCards"
           @mousemove="onCardMove"
         >
-          <div class="x-feature-icon">{{ f.icon }}</div>
+          <div class="x-feature-icon"><AppIcon :name="f.icon" /></div>
           <h3>{{ f.title }}</h3>
           <p>{{ f.details }}</p>
         </div>
@@ -230,7 +230,7 @@
           </div>
           <div class="x-dl-list">
             <div v-for="d in downloads" :key="d.name" class="x-dl-item">
-              <span class="x-dl-logo" aria-hidden="true">{{ d.logo }}</span>
+              <span class="x-dl-logo" aria-hidden="true"><AppIcon :name="d.icon" /></span>
               <span class="x-dl-name">{{ d.name }}</span>
               <a
                 v-for="l in d.links"
@@ -253,11 +253,12 @@
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import PcCandidateBar from './PcCandidateBar.vue'
 import HeroWater from './HeroWater.vue'
+import AppIcon from './AppIcon.vue'
 
 const platforms = [
   {
     name: 'Android（曦码）',
-    logo: '🤖',
+    icon: 'android',
     status: '稳定版',
     statusClass: 'x-plat-status-ok',
     link: '/mobile/usage',
@@ -265,7 +266,7 @@ const platforms = [
   },
   {
     name: '鸿蒙（HarmonyOS）',
-    logo: '🔷',
+    icon: 'harmony',
     status: '内测中',
     statusClass: 'x-plat-status-inner',
     link: '/harmony/install',
@@ -273,7 +274,7 @@ const platforms = [
   },
   {
     name: 'Windows（曦码·曜）',
-    logo: '🪟',
+    icon: 'windows',
     status: 'Beta 预览',
     statusClass: 'x-plat-status-beta',
     link: '/pc/usage',
@@ -281,7 +282,7 @@ const platforms = [
   },
   {
     name: 'Linux（曦码·澈）',
-    logo: '🐧',
+    icon: 'linux',
     status: 'Beta 预览',
     statusClass: 'x-plat-status-beta',
     link: '/ximeche/install',
@@ -289,7 +290,7 @@ const platforms = [
   },
   {
     name: 'macOS（曦码·逸）',
-    logo: '🍎',
+    icon: 'macos',
     status: '内测中',
     statusClass: 'x-plat-status-inner',
     link: '/ximeyi/install',
@@ -300,7 +301,7 @@ const platforms = [
 // 「选择平台」弹窗：各平台的下载地址
 const downloads = [
   {
-    logo: '🤖',
+    icon: 'android',
     name: 'Android（曦码）',
     links: [
       { label: 'GitHub 下载', href: 'https://github.com/ximeiorg/Xime/releases' },
@@ -308,20 +309,20 @@ const downloads = [
     ],
     note: ''
   },
-  { logo: '🔷', name: '鸿蒙（HarmonyOS）', links: [], note: '内测中' },
+  { icon: 'harmony', name: '鸿蒙（HarmonyOS）', links: [], note: '内测中' },
   {
-    logo: '🪟',
+    icon: 'windows',
     name: 'Windows（曦码·曜）',
     links: [{ label: '下载', href: 'https://github.com/ximeiorg/XimeYao/releases' }],
     note: ''
   },
   {
-    logo: '🐧',
+    icon: 'linux',
     name: 'Linux（曦码·澈）',
     links: [{ label: '下载', href: 'https://github.com/ximeiorg/XimeChe/releases' }],
     note: ''
   },
-  { logo: '🍎', name: 'macOS（曦码·逸）', links: [], note: '内测中' }
+  { icon: 'macos', name: 'macOS（曦码·逸）', links: [], note: '内测中' }
 ]
 
 const dlOpen = ref(false)
@@ -359,14 +360,14 @@ const preview = ref<(typeof previewIds)[number]>('android')
 let previewTimer: ReturnType<typeof setInterval> | null = null
 
 const features = [
-  { icon: '⌨️', title: '多方案输入', details: '内置五笔86、五笔拼音混输、全拼、T9 九宫格方案，扩展商店一键下载，支持无线导入自定义方案' },
-  { icon: '🔧', title: 'Rime 引擎', details: '基于中州韵（Rime）引擎构建，候选精准可靠，词库增量部署，方案与词典可与社区共用' },
-  { icon: '🎤', title: '语音转文本', details: '内置离线流式识别模型，离线可用不吃字，还可安装 FunAsr、火山引擎等在线语音插件' },
-  { icon: '🤖', title: 'AI 智能联想', details: 'Transformer 模型预测联想词，搭配 AI 回复、AI 写作、AI 翻译等插件' },
-  { icon: '😀', title: '表情与插件', details: 'Emoji 多标签页分类，颜文字、表情包等脚本插件无限扩展' },
-  { icon: '🎨', title: '主题定制', details: '深色/浅色/跟随系统三种模式，多种键盘配色方案，支持导入自定义按键字体' },
-  { icon: '✍️', title: '手写找字', details: '支持手写输入，手写反查五笔编码，按键下滑显示字根，边用边学拆字' },
-  { icon: '☁️', title: '云备份', details: 'WebDAV 一键备份方案、配置、自造词与插件设置，换机恢复一步到位' }
+  { icon: 'keyboard', title: '多方案输入', details: '内置五笔86、五笔拼音混输、全拼、T9 九宫格方案，扩展商店一键下载，支持无线导入自定义方案' },
+  { icon: 'cpu', title: 'Rime 引擎', details: '基于中州韵（Rime）引擎构建，候选精准可靠，词库增量部署，方案与词典可与社区共用' },
+  { icon: 'mic', title: '语音转文本', details: '内置离线流式识别模型，离线可用不吃字，还可安装 FunAsr、火山引擎等在线语音插件' },
+  { icon: 'sparkles', title: 'AI 智能联想', details: 'Transformer 模型预测联想词，搭配 AI 回复、AI 写作、AI 翻译等插件' },
+  { icon: 'smile', title: '表情与插件', details: 'Emoji 多标签页分类，颜文字、表情包等脚本插件无限扩展' },
+  { icon: 'palette', title: '主题定制', details: '深色/浅色/跟随系统三种模式，多种键盘配色方案，支持导入自定义按键字体' },
+  { icon: 'pen', title: '手写找字', details: '支持手写输入，手写反查五笔编码，按键下滑显示字根，边用边学拆字' },
+  { icon: 'cloud', title: '云备份', details: 'WebDAV 一键备份方案、配置、自造词与插件设置，换机恢复一步到位' }
 ]
 
 const schemes = [
@@ -428,28 +429,32 @@ function genKeys(): FloatKey[] {
   const narrow = typeof window !== 'undefined' && window.innerWidth < 768
   return keyLabels.map((label, i) => {
     const multi = label.length > 1
-    // 两字词需要更大的键帽和更小的字号，否则会顶出边框
-    const size = multi ? 34 + Math.random() * 24 : 24 + Math.random() * 38
-    // 键帽宽度按字数递增，长词才放得下
+    // 用确定性低差异序列布点：每次刷新都是同一条稳定的"编码流"，不会随机糊在标题上
+    const h1 = (i * 0.6180339887 + 0.13) % 1
+    const h2 = (i * 0.7548776662 + 0.31) % 1
+    const h3 = (i * 0.4142135624 + 0.17) % 1
+    // 约 1/5 的键帽留在左侧远处当背景，其余集中在中间到右侧；长词不再随机压住主按钮
+    const zone = i % 5 === 0 ? 0.07 + h1 * 0.25 : 0.35 + h1 * 0.61
+    const leftPct = narrow ? 4 + h1 * 84 : zone * 100
+    const damp = narrow ? 0.5 : zone < 0.34 ? 0.5 : 1
+    // 尺寸收敛：单字 22–38px，词组 30–42px，避免个别大键帽抢走标题焦点
+    const size = multi ? 30 + h2 * 12 : 22 + h2 * 16
     const width = size * (1 + (label.length - 1) * 0.42)
-    // 窄屏收窄分布范围，否则右侧的字符会落在视口外
-    const leftPct = 4 + Math.random() * (narrow ? 84 : 92)
-    // 左半屏压着标题与正文，同样的密度下把透明度打薄，避免影响阅读
-    const damp = narrow || leftPct < 42 ? 0.55 : 1
+    const dur = 18 + h1 * 16
     return {
       id: i,
       label,
-      left: `${leftPct}%`,
+      left: `${leftPct.toFixed(2)}%`,
       w: `${width.toFixed(0)}px`,
       size: `${size.toFixed(0)}px`,
-      font: `${(multi ? (width * 0.64) / label.length : size * 0.4).toFixed(0)}px`,
-      // 每个字符都向上偏左漂移，整体形成一条斜向的编码流
-      dx: `${(-50 - Math.random() * 110).toFixed(0)}px`,
-      dur: `${14 + Math.random() * 16}s`,
-      delay: `${-Math.random() * 30}s`,
-      opacity: ((0.14 + Math.random() * 0.2) * damp).toFixed(2),
-      r0: `${(Math.random() * 16 - 8).toFixed(0)}deg`,
-      r1: `${(Math.random() * 26 - 13).toFixed(0)}deg`
+      font: `${(multi ? (width * 0.62) / label.length : size * 0.4).toFixed(0)}px`,
+      // 每个键帽都向上偏左漂移，整体是一条斜向流动的编码河
+      dx: `${(-40 - h2 * 120).toFixed(0)}px`,
+      dur: `${dur.toFixed(1)}s`,
+      delay: `${(-h3 * dur).toFixed(1)}s`,
+      opacity: ((0.13 + h3 * 0.11) * damp).toFixed(2),
+      r0: `${((h2 * 2 - 1) * 5).toFixed(0)}deg`,
+      r1: `${((h3 * 2 - 1) * 8).toFixed(0)}deg`
     }
   })
 }
@@ -563,7 +568,7 @@ onMounted(() => {
   previewTimer = setInterval(() => {
     const i = previewIds.indexOf(preview.value)
     preview.value = previewIds[(i + 1) % previewIds.length]
-  }, 4200)
+  }, 6200)
 
   sectionObserver = new IntersectionObserver(
     (entries) => {
@@ -636,31 +641,41 @@ onUnmounted(() => {
   transition: transform 0.25s ease-out;
 }
 
-/* 手机样图是 673×1362 的竖图：按视口高度定尺寸，宽度自动跟比例，避免宽屏下顶破 hero */
+/* 手机样图是 673×1362 的竖图：按视口高度定尺寸，宽度自动跟比例，避免宽屏下顶破 hero。
+   亮度略收、尺寸略缩小，让整块白色屏幕退后半步，不再压过左侧标题。 */
 .x-preview-phone .x-hero-shot {
-  height: clamp(540px, 72vh, 780px);
+  height: clamp(520px, 68vh, 740px);
   width: auto;
   max-width: 100%;
+  opacity: 0.98;
+  filter:
+    brightness(0.935) saturate(0.97)
+    drop-shadow(0 30px 60px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 10px 30px rgba(143, 115, 226, 0.24));
   animation: xBob 6s ease-in-out infinite;
 }
 
+/* 桌面预览更接近手机的存在感：更宽的窗体、柔和的紫边光与更厚的内容区 */
 .x-preview-window {
-  width: 100%;
-  border-radius: 14px;
+  width: min(100%, 580px);
+  border-radius: 18px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(168, 143, 240, 0.24);
   background: #17161d;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  box-shadow:
+    0 38px 90px rgba(0, 0, 0, 0.58),
+    0 0 70px rgba(143, 115, 226, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   animation: xFadeUp 0.5s ease-out both;
 }
 
 .xp-titlebar {
-  height: 34px;
+  height: 38px;
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 13px;
-  background: linear-gradient(180deg, #2a2833, #201e27);
+  padding: 0 15px;
+  background: linear-gradient(180deg, #2d2a3a, #211f2c);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .xp-dot { width: 9px; height: 9px; border-radius: 50%; }
@@ -669,15 +684,15 @@ onUnmounted(() => {
 .xp-dot-g { background: #28c840; }
 .xp-title {
   margin-left: 6px;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .xp-body {
-  padding: 24px;
+  padding: 28px 26px;
   background:
-    radial-gradient(120% 80% at 20% 0%, rgba(143, 115, 226, 0.16), transparent 60%),
-    linear-gradient(180deg, #1b1a22, #15141a);
+    radial-gradient(120% 80% at 20% 0%, rgba(143, 115, 226, 0.22), transparent 60%),
+    linear-gradient(180deg, #1c1b27, #15141d);
 }
 
 .xp-body :deep(.xcb-word) { font-size: 18px; }
@@ -711,7 +726,7 @@ onUnmounted(() => {
 
 .xp-fade-enter-active,
 .xp-fade-leave-active {
-  transition: opacity 0.32s ease, transform 0.32s ease;
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 .xp-fade-enter-from {
   opacity: 0;
