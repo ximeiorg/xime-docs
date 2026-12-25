@@ -301,12 +301,13 @@ q: { tap: { label: "Q", action: commit, value: "q" } }
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | `label` | 字符串 / 数组 | 显示文字；写成数组时按多行显示 |
+| `icon` | 字符串 | 显示图标：内置图标名（如 `language` / `mic` / `emoji` / `symbol`）或相对 `rime/` 的自定义图片路径；等价于历史写法 `label: "@language"` |
 | `action` | 字符串 | 动作类型（见下方「动作列表」）；写 `null` 表示无动作 |
 | `value` | 字符串 | 动作参数（commit 的上屏文本、command 的命令名等） |
 | `display` | 字符串 | 静态提示位置：`key` / `bubble` / `both` |
 | `bubble` | 布尔 | 运行时是否弹内容气泡（默认 `true`），与 `display` 无关 |
 
-> `label` 以 `@` 开头表示内置图标，如 `@language`（跟随当前语言显示中/英图标）。
+> `label` 以 `@` 开头表示内置图标，如 `@language`（跟随当前语言显示中/英图标）；新写法也可以直接用 `icon` 字段。
 
 **3）引用预设：**
 
@@ -541,6 +542,8 @@ style:
   show_code_hint: true     # 是否在候选词右上角显示编码提示（手机端无效）
   horizontal: true         # 候选栏是否水平排列（手机端无效）
   color_scheme: lavender_purple  # 使用的配色方案名称（对应 color_schemes 的键名）
+  # 自定义布局声明了 color_schemes 时，是否同时保留内置默认配色
+  inherit_default_color_schemes: false
 ```
 
 | 字段 | 类型 | 默认值 | 说明 |
@@ -550,8 +553,11 @@ style:
 | `show_code_hint` | 布尔 | `true` | 是否在候选词右上角显示编码（仅 PC） |
 | `horizontal` | 布尔 | `true` | `true` 横向滚动候选栏，`false` 纵向排列（仅 PC） |
 | `color_scheme` | 字符串 | `"lavender_purple"` | 引用 `color_schemes` 中的配色键名 |
+| `inherit_default_color_schemes` | 布尔 | `false` | 自定义布局声明了 `color_schemes` 时，`true` = 同时保留内置默认配色；默认只显示 `xime.custom.yaml` 声明的配色（v3.8.0+） |
 
 > `font_size`、`candidate_count`、`show_code_hint`、`horizontal` 仅在 PC 端生效，手机端无效。
+
+> **主题列表作用域（v3.8.0+）**：当前 `xime.custom.yaml` 声明了 `color_schemes` 时，「主题与定制」只显示该文件声明的配色，避免布局与内置主题混用导致配色/布局不协调。布局想同时提供内置配色时写 `style.inherit_default_color_schemes: true`。应用或导入布局后，若当前主题不在可用列表，会自动切到布局的 `style.color_scheme` 默认主题（或首个可用配色）；切换主题只改配色，不会改布局；恢复默认布局后自动回退内置默认主题。
 
 ### `color_schemes` — 配色方案
 
@@ -784,6 +790,8 @@ keyboard:
     #   number: { spacing_x: 6, spacing_y: 6, corner_radius: 10 }
     # 平板设备档：键名写 <名>_tablet，平板上并到同名基础覆盖，手机不受影响
     #   number_tablet: { spacing_x: 6, spacing_y: 6, corner_radius: 8 }
+    background_image: "themes/mykey/key.9.png"        # 键帽九宫格背景图（亮色）
+    background_image_dark: "themes/mykey/key_dark.9.png"  # 暗色变体（可选，不写沿用 background_image）
 ```
 
 | 字段 | 类型 | 默认值 | 说明 |
@@ -793,12 +801,32 @@ keyboard:
 | `spacing_y` | 浮点 | 各布局默认 | 按键竖向间距（dp），可选 |
 | `<键盘名>` | 对象 | — | 按键盘覆盖圆角 / 间距：`qwerty` / `t9` / `number` / `stroke` / `symbol` |
 | `<键盘名>_tablet` | 对象 | — | 平板设备档覆盖：平板上**并到**同名基础覆盖（差异字段生效、其余保留），手机不受影响 |
+| `background_image` | 字符串 | 空 | v3.8.0+ 键帽背景图路径（相对 `rime/`，或 `rime/`、`/` 前缀）；`.9.png` 启用九宫格，普通图整图拉伸 |
+| `background_image_dark` | 字符串 | 空 | v3.8.0+ 暗色模式键帽背景图；不写时沿用 `background_image` |
 
 内置默认已为平板档配置 `t9_tablet` / `stroke_tablet` / `number_tablet` / `symbol_tablet` 的 4/6dp 键间距，在 `xime.custom.yaml` 写同名键即可调整。
 
-### `keys.<id>` — 按键级外观（v3.5.0+，文字色 v3.7.0+）
+#### 键帽背景图（`background_image`，v3.8.0+）
 
-除了 `keyboard.key.corner_radius` 的全局/键盘级圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角、背景与文字颜色：
+```yaml
+keyboard:
+  key:
+    corner_radius: 8
+    background_image: "themes/newyear/key.9.png"
+    background_image_dark: "themes/newyear/key_dark.9.png"
+```
+
+- 路径规则与主题背景图一致：`themes/...` 相对 `rime/`，也可写 `rime/themes/...` 或 `/themes/...`
+- 文件名以 `.9.png` 结尾时按九宫格解析：上/下边 1px 黑线标记横向拉伸区，左/右边 1px 黑线标记纵向拉伸区；引导线不参与绘制，下/右边的内容内边距不读取
+- 非 `.9.png` 图片整图拉伸；文件不存在或解码失败自动回退纯色键帽
+- 固定角按设备物理像素 1:1 绘制，拉伸区域填充剩余空间，使用最近邻采样避免像素风发糊
+- **先铺按键纯色再叠图**：图片透明区域露出按键底色，所以可以只做装饰边框、保留普通键 / 功能键 / `?123` 回车等按键级配色；不透明区域直接覆盖
+- 按压 / 高亮状态在图片上叠半透明黑色遮罩；键帽阴影仍按按键底色计算
+- 目前为键盘级全局配置，作用于主键盘、面板、九键 / 笔画左栏、手写键帽以及候选展开页左右栏
+
+### `keys.<id>` — 按键级外观（v3.5.0+，文字色 v3.7.0+，图标 / 音效 v3.8.0+）
+
+除了 `keyboard.key.corner_radius` 的全局/键盘级圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角、背景、文字颜色、键面图标与按键音效：
 
 ```yaml
 keyboard:
@@ -813,6 +841,10 @@ keyboard:
         background_dark: 0x2F5A2F
         text_color: 0xFF0D3B66      # 显式文字色，优先于自动对比
         text_color_dark: 0xFFFFE082
+      shift:
+        icon: "themes/pixel/key_icons/shift.svg"   # 自定义键面图标（v3.8.0+）
+      q:
+        sound: "sounds/piano/c4.ogg"               # 自定义按键音效（v3.8.0+）
       delete:
         background: special
 ```
@@ -824,6 +856,12 @@ keyboard:
 | `background_dark` | 颜色 / 主题色记号 | 暗色模式背景；不写时若 `background` 是主题色记号，会自动取暗色主题对应色 |
 | `text_color` | 颜色 / 主题色记号 | 该键文字 / 图标颜色；不写时按背景亮度自动取深 / 浅色 |
 | `text_color_dark` | 颜色 / 主题色记号 | 暗色模式文字 / 图标颜色；不写时沿用 `text_color` |
+| `icon` | 字符串 | v3.8.0+ 自定义键面图标：相对 `rime/` 的图片路径（如 `themes/pixel/key_icons/shift.svg`），支持 SVG / PNG / WebP / JPG；缺失或加载失败回退内置图标；随 `text_color` / `text_color_dark` 着色 |
+| `sound` | 字符串 | v3.8.0+ 该键按下时的音效：内置名 `standard` / `delete` / `space` / `enter`、`none` 静音，或相对 `rime/` 的自定义音频文件（如 `sounds/piano/c4.ogg`）；缺失 / 超限 / 加载失败回退按键类型对应的内置音效 |
+
+`icon` 仅对显示图标的按键生效：26 键 / 数字与常用符号面板的 `shift` / `shift_left` / `shift_right`、`delete`、`earth`、`symbol`、`emoji`、`voice`、`tab`、`cursor_left` / `cursor_right`、`back` / `back_right`，以及九键的 `earth` / `delete` / `clear`。
+
+`sound` 支持 26 键、数字 / 常用符号面板、九键、笔画等 `keys.<id>`：自定义音频文件需放在 `rime/` 内，单个文件不超过 256 KB、最长 2 秒；一次配置最多 48 个自定义音效文件、总计不超过 2 MB，超限或非法的引用会回退内置音效。系统「按键音效」总开关关闭时所有音效（含自定义音效）均不播放。
 
 `background` / `background_dark` / `text_color` / `text_color_dark` 都支持：
 
@@ -842,7 +880,7 @@ keyboard:
 - **只改前景**：可以只写 `text_color` 而不写背景，直接改默认底色上的文字 / 图标色。
 - **同时覆盖普通键与特殊键**：文字色同时作用于该键的键面字符和图标；未单独配置的键仍走主题默认。
 
-> 按键级外观只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
+> 按键级外观只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` / `sound` / `icon` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
 >
 > **作用范围（v3.7.0+）**：
 > - 26 键全键盘（含中英文）、数字 / 常用符号面板：`corner_radius`、背景、文字颜色全部支持。
@@ -1130,7 +1168,7 @@ layout:
 在 `xime.custom.yaml` 中写同名 section 即可覆盖内置默认：
 
 - `layout.rows` 为**整段覆盖**：写了 `rows` 就需要给出完整的行布局，而不是只写要改的一行；
-- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出；
+- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` / `sound` / `icon` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出；
 - `schemas` 为**追加声明**：为自定义方案接入合并键布局时，在其中声明方案 id（如 `schemas: [my_schema]`）。
 
 ```yaml

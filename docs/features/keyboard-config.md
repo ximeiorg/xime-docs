@@ -138,6 +138,9 @@ style:
 | `show_code_hint` | 布尔 | `true` | `true` 时在候选词右上角显示对应的五笔编码（仅 PC） |
 | `horizontal` | 布尔 | `true` | `true` 为横向滚动候选栏，`false` 为纵向排列（仅 PC） |
 | `color_scheme` | 字符串 | `"lavender_purple"` | 引用 `color_schemes` 中定义的配色键名 |
+| `inherit_default_color_schemes` | 布尔 | `false` | 自定义布局声明了 `color_schemes` 时，`true` = 同时保留内置默认配色；默认只显示 `xime.custom.yaml` 声明的配色（v3.8.0+） |
+
+> **主题列表作用域（v3.8.0+）**：当前 `xime.custom.yaml` 声明了 `color_schemes` 时，「主题与定制」只显示该文件声明的配色；布局想同时保留内置配色时写 `style.inherit_default_color_schemes: true`。切换主题只改配色，不会改布局；应用布局 / 恢复默认后若当前主题不可用会自动回退布局默认或内置默认主题。
 
 ---
 
@@ -458,6 +461,10 @@ keyboard:
 | `alpha` | 整数 | `100` | 键帽不透明度**上限**（%），10–100。只压低不抬高 |
 | `alpha_dark` | 整数 | 同 `alpha` | 暗色主题下的上限；不写则沿用 `alpha` |
 | `rim` | 小数 | `0` | 键帽高光边强度，0–1。只画左上两条边（迎光），右下留空 |
+| `background_image` | 字符串 | 空 | v3.8.0+ 键帽背景图（相对 `rime/`）；`.9.png` 走九宫格，普通图整图拉伸；透明处露出键帽底色 |
+| `background_image_dark` | 字符串 | 空 | v3.8.0+ 暗色模式键帽背景图；不写沿用 `background_image` |
+
+> 键帽背景图完整规则与示例见 [键盘配置（新版）· 键帽背景图](keyboard-config-v2.md#键帽背景图background_image)。
 
 #### 关于 `alpha` 的「只压低不抬高」
 
@@ -468,9 +475,9 @@ keyboard:
 
 > 完整示例与截图见 [键盘外观](keyboard-appearance.md)。
 
-### `keys.<id>` — 按键级外观（v3.5.0+，文字色 v3.7.0+）
+### `keys.<id>` — 按键级外观（v3.5.0+，文字色 v3.7.0+，图标 / 音效 v3.8.0+）
 
-除了 `keyboard.key.corner_radius` 的全局圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角、背景与文字颜色：
+除了 `keyboard.key.corner_radius` 的全局圆角，还可以在对应键盘的 `keys.<id>` 下单独设置某个键的圆角、背景、文字颜色、键面图标与按键音效：
 
 ```yaml
 keyboard:
@@ -485,6 +492,10 @@ keyboard:
         background_dark: 0xFF1565C0
         text_color: 0xFF0D3B66      # 显式文字色，优先于自动对比
         text_color_dark: 0xFFFFE082
+      shift:
+        icon: "themes/pixel/key_icons/shift.svg"   # 自定义键面图标（v3.8.0+）
+      q:
+        sound: "sounds/piano/c4.ogg"               # 自定义按键音效（v3.8.0+）
       delete:
         background: special
 ```
@@ -496,6 +507,8 @@ keyboard:
 | `background_dark` | 颜色 / 主题色记号 | 暗色模式背景；不写时若 `background` 是主题色记号，会自动取暗色主题对应色 |
 | `text_color` | 颜色 / 主题色记号 | 该键文字 / 图标颜色；不写时按背景亮度自动取深 / 浅色（`> 0.5` 用 `#202124`，否则 `#E8EAED`） |
 | `text_color_dark` | 颜色 / 主题色记号 | 暗色模式文字 / 图标颜色；不写时沿用 `text_color` |
+| `icon` | 字符串 | v3.8.0+ 自定义键面图标：相对 `rime/` 的图片路径，支持 SVG / PNG / WebP / JPG；缺失或加载失败回退内置图标；随键面文字色着色 |
+| `sound` | 字符串 | v3.8.0+ 该键按下时的音效：内置名 `standard` / `delete` / `space` / `enter`、`none` 静音，或相对 `rime/` 的自定义音频文件（单文件 ≤ 256 KB、≤ 2 秒）；缺失 / 超限 / 加载失败回退内置音效 |
 
 `background` / `background_dark` / `text_color` / `text_color_dark` 支持：
 
@@ -507,7 +520,7 @@ keyboard:
   - `keyboard`：键盘背景色
   - 可带 `theme.` 前缀，大小写不敏感
 
-> 按键级外观只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
+> 按键级外观只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` / `sound` / `icon` 时，会保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`；如果同时写了任一行为字段，仍按「整键替换」处理。
 >
 > 作用范围（v3.7.0+）：26 键全键盘（含中英文）、数字 / 常用符号面板与手写键盘支持圆角、背景与文字色；九键、笔画支持背景与文字色，圆角仍沿用 `keyboard.key` 的键盘级设置。
 >
@@ -645,7 +658,7 @@ layout:
 在 `xime.custom.yaml` 中写同名 section 即可覆盖内置默认：
 
 - `layout.rows` 为**整段覆盖**：写了 `rows` 就需要给出完整的三行布局，而不是只写要改的一行
-- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出
+- `keys` 为**按键级覆盖**：只需写要修改的键，未写的键沿用内置默认；只写 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` / `sound` / `icon` 时仅覆盖外观并保留原手势，写了任一行为字段（`tap` / `swipe_*` / `long_press` / `width`）时仍为**整键替换**，该键的手势需要在同一条里完整给出
 - `schemas` 为**追加声明**（v2.8.6+）：为自定义方案接入合并键布局时，在其中声明方案 id（如 `schemas: [my_schema]`）
 
 ```yaml

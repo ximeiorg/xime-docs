@@ -5,7 +5,7 @@
 :::
 
 
-> **版本要求**：v3.5.0+；按键级文字色 `text_color` / `text_color_dark` 以及九键 / 笔画 / 手写配色自 v3.7.0 起支持。
+> **版本要求**：v3.5.0+；按键级文字色 `text_color` / `text_color_dark` 以及九键 / 笔画 / 手写配色自 v3.7.0 起支持；按键级自定义图标 `icon` 自 v3.8.0 起支持。
 
 Xime 支持在 `xime.custom.yaml` 里对单个按键设置圆角、背景和文字颜色。可以用它做彩色键盘、强调某个功能键，或者让按键跟随当前主题色。v3.6.0 起还支持整机「玻璃键盘」效果，见文末。
 
@@ -43,6 +43,7 @@ keyboard:
 | `background_dark` | 颜色 / 主题色记号 | 暗色模式背景；不写时若 `background` 是主题色记号，会自动取暗色主题对应色 |
 | `text_color` | 颜色 / 主题色记号 | v3.7.0+，该键文字 / 图标的颜色；不写时按背景亮度自动选择深浅 |
 | `text_color_dark` | 颜色 / 主题色记号 | v3.7.0+，暗色模式文字 / 图标颜色；不写时沿用 `text_color` |
+| `icon` | 字符串 | v3.8.0+，自定义键面图标：相对 `rime/` 的图片路径（SVG / PNG / WebP / JPG）；缺失或加载失败回退内置图标，随键面文字色着色 |
 
 ## 固定颜色
 
@@ -111,6 +112,48 @@ keyboard:
 - 可以带 `theme.` 前缀，例如 `theme.accent`
 - 暗色模式下会自动取暗色主题的对应颜色；需要单独指定时再写 `background_dark` / `text_color_dark`
 
+## 键帽背景图（v3.8.0+）
+
+除了纯色键帽，还可以用 `keyboard.key.background_image` / `background_image_dark` 给全部键帽叠一张背景图（全局生效，路径相对 `rime/`）：
+
+```yaml
+keyboard:
+  key:
+    background_image: "themes/newyear/key.9.png"
+    background_image_dark: "themes/newyear/key_dark.9.png"
+```
+
+- `.9.png` 为九宫格：1px 黑线标出拉伸区，固定角保持 1:1 物理像素，拉伸区随键宽/键高变化，最近邻采样不糊
+- 不是 `.9.png` 时整图拉伸；未配置或加载失败回退纯色键帽
+- **先铺纯色再叠图**：图片透明区域露出键帽底色，可保留普通键 / 功能键 / `?123` 回车等按键级配色；图片不透明时直接覆盖
+- 按压 / 高亮时在图片上叠半透明遮罩；键帽阴影仍按按键底色计算
+- 主键盘、数字 / 符号面板、九键 / 笔画左栏、手写键帽以及候选展开页左右栏都会使用该背景图
+- 候选展开页底板会跟随主题的 `keyboard_background`（纯色 / 渐变 / 图片）；左右栏文字与图标使用键面文字色 `key_text_color`，候选文字使用 `candidate_text_color`，两者互不混用
+
+> 字段与 `.9.png` 绘制规则详见 [键盘配置（新版）](keyboard-config-v2.md#键帽背景图background_image)。
+
+## 自定义键面图标（v3.8.0+）
+
+在对应键盘的 `keys.<id>` 下写 `icon`，可以替换该键的键面图标（相对 `rime/` 的 SVG / PNG / WebP / JPG）：
+
+```yaml
+keyboard:
+  qwerty:
+    keys:
+      shift:
+        icon: "themes/pixel/key_icons/shift.svg"
+      delete:
+        icon: "themes/pixel/key_icons/delete.svg"
+      earth:
+        icon: "themes/pixel/key_icons/globe.svg"
+```
+
+- 只对显示图标的按键生效：26 键 / 面板的 `shift`（含 `shift_left` / `shift_right`）、`delete`、`earth`、`symbol`、`emoji`、`voice`、`tab`、`cursor_left` / `cursor_right`、`back` / `back_right`，以及九键的 `earth` / `delete` / `clear`
+- 图标随键面文字色着色（`text_color` / `text_color_dark`），不再需要额外指定 tint
+- 文件缺失或加载失败会自动回退内置图标
+- 只想改图标时只写 `icon` 即可，会保留该键原有的手势与宽度（见下方「只改外观，不丢手势」）
+- 手势级图标名仍按 `tap.icon` / `label: "@xxx"` 配置（如 `language`、`mic`），见 [键盘配置（新版）](keyboard-config-v2.md)
+
 ## 玻璃键盘（v3.6.0+）
 
 > **版本要求**：v3.6.0+
@@ -152,7 +195,7 @@ keyboard:
 
 `keys.<id>` 原本是「整键替换」。为了避免彩色键盘把点按、上滑数字、长按候选弄丢，现在有两条规则：
 
-- **只写外观字段 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark`**：保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`
+- **只写外观字段 `corner_radius` / `background` / `background_dark` / `text_color` / `text_color_dark` / `sound` / `icon`**（`sound` / `icon` 为 v3.8.0+）：保留该键原有的 `tap` / `swipe_*` / `long_press` / `width`
 - **同时写了任一行为字段**（`tap` / `swipe_*` / `long_press` / `width`）：仍按整键替换，未写的手势不会继承默认值
 
 ```yaml

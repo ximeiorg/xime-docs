@@ -55,3 +55,35 @@
 - **竖屏模式** - 每页最多显示 8 个按钮，底部显示圆点分页指示器
 - **横屏模式** - 使用单行多列布局，充分利用横向空间
 - **滑动翻页** - 在按钮区域左右滑动可切换页面
+
+
+## 自定义候选栏 logo 与工具栏图标（v3.8.0+）
+
+在 `xime.custom.yaml` 顶层写 `candidate_bar_icons`，可以替换候选栏左侧 logo 与工具栏图标（与主题配色里的候选栏底色分开）：
+
+```yaml
+candidate_bar_icons:
+  logo: "themes/newyear/logo.svg"          # 亮色 logo
+  logo_dark: "themes/newyear/logo_dark.svg" # 暗色 logo（可选，不写沿用 logo）
+  logo_background: false                   # 是否给 logo 套圆形按钮底（默认 false）
+  toolbar_icon_tint: true                  # 外部图标用主题候选文字色着色（默认 false，保留原图颜色）
+  toolbar_icons:
+    emoji: "themes/newyear/toolbar_icons/emoji.svg"
+    clipboard: "themes/newyear/toolbar_icons/clipboard.svg"
+    hide_keyboard: "themes/newyear/toolbar_icons/hide_keyboard.svg"
+  toolbar_icons_dark:                      # 暗色模式单独替换（可选，按 id 覆盖）
+    emoji: "themes/newyear/toolbar_icons/emoji_dark.svg"
+```
+
+| 字段 | 说明 |
+|------|------|
+| `logo` / `logo_dark` | 候选栏左侧 logo；固定高度 22dp，宽度按原图比例且最多为高度 2.5 倍（55dp）；缺失或加载失败回退内置 logo |
+| `logo_background` | `true` 时把自定义 logo 放在圆形按钮底上；默认透明无底 |
+| `toolbar_icon_tint` | `true` 时用主题候选文字色给图标着色（适合单色线性 SVG）；默认 `false` 原样显示 |
+| `toolbar_icons` / `toolbar_icons_dark` | 按按钮 id 覆盖图标；单个图标缺失 / 加载失败自动回退内置图标 |
+
+支持的工具栏按钮 id：
+
+`emoji`、`clipboard`、`schema`、`switches`、`quick_phrase`、`symbol`、`float`、`select_all`、`undo`、`redo`、`copy`、`paste`、`home`、`end`、`handwriting_lookup`、`edit`、`voice`、`hide_keyboard`（收起键盘图标）。资源路径规则与主题背景图一致：相对 `rime/` 目录（如 `themes/xxx/logo.svg`），支持 SVG / PNG / WebP / JPG。
+
+> 旧版本会忽略 `candidate_bar_icons` 段，不影响既有配置。
