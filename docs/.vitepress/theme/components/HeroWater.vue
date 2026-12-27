@@ -13,6 +13,12 @@ import {
 const props = defineProps<{
   hero: HTMLElement | null
   target: HTMLElement | null
+  /** 仅作为视口固定背景水面（不做整页 DOM 纹理抓取）：适合图片/卡片多的长列表页 */
+  backgroundOnly?: boolean
+  /** 是否自动落下环境水滴，默认 true */
+  ambient?: boolean
+  /** 环境水滴间隔（毫秒），长列表页可调大降低空闲 GPU 占用 */
+  ambientIntervalMs?: number
 }>()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
@@ -81,7 +87,8 @@ onMounted(async () => {
 
   const home = hero.closest<HTMLElement>('.x-home') ?? hero
   // 默认：整页真实 DOM 抓取折射（HTML-in-Canvas）。?water-bg=1 可切换为纯背景水面兜底。
-  const forceBackground = new URLSearchParams(window.location.search).has('water-bg')
+  const forceBackground =
+    props.backgroundOnly || new URLSearchParams(window.location.search).has('water-bg')
   let supported = false
   if (!forceBackground) {
     try {
@@ -101,6 +108,8 @@ onMounted(async () => {
     active = { canvas, hero, target, prevHeight }
     try {
       water = createHeroWater(hero, canvas, target, {
+        ambient: props.ambient,
+        ambientIntervalMs: props.ambientIntervalMs,
         onLost: () => {
           water?.dispose()
           water = null
@@ -132,6 +141,8 @@ onMounted(async () => {
     water = createHeroWater(hero, canvas, null, {
       overlay: true,
       scope: home,
+      ambient: props.ambient,
+      ambientIntervalMs: props.ambientIntervalMs,
       onLost: () => {
         water?.dispose()
         water = null

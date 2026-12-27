@@ -54,10 +54,19 @@ export default defineConfig({
   async transformPageData(pageData) {
     const conf = INDEX_PAGES[pageData.relativePath]
     if (!conf) return
+    const isLayoutStore = pageData.relativePath === 'layout-list.md'
     const index = await fetchIndex(conf.path)
-    if (!index) return
+    if (!index && !isLayoutStore) return
+    let home: any = null
+    if (isLayoutStore) {
+      home = await fetchIndex('/home.yaml')
+    }
+    if (!index && !home) return
+    const fields: Record<string, any> = {}
+    if (index) fields[conf.field] = index
+    if (home) fields.storeHome = home
     return {
-      frontmatter: { ...pageData.frontmatter, [conf.field]: index }
+      frontmatter: { ...pageData.frontmatter, ...fields }
     }
   },
   // 告诉 AI 爬虫/浏览器：本页有 Markdown 版本（Mintlify、Fumadocs 等站点同样约定）
@@ -98,6 +107,7 @@ export default defineConfig({
     // 4. 设备互联（/device-link/）是跨设备功能，单独成区。
     nav: [
       { text: '首页', link: '/' },
+      { text: '布局商店', link: '/layout-list' },
       {
         text: '文档',
         items: [
@@ -127,7 +137,6 @@ export default defineConfig({
         items: [
           { text: '方案市场', link: '/rime-list' },
           { text: '模型', link: '/model-list' },
-          { text: '布局', link: '/layout-list' },
           { text: '插件', link: '/plugin-list' }
         ]
       },

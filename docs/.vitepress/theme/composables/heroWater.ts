@@ -43,6 +43,8 @@ const CLICK_DEPTH = 1.15
  * CSS 尺寸不变，由合成器放大到物理像素。
  */
 const MAX_PIXEL_RATIO = 1.0
+/** overlay 模式只画柔性水面背景，用 0.75 倍后备分辨率进一步降低填充率（CSS 尺寸不变） */
+const OVERLAY_PIXEL_RATIO = 0.75
 
 /** 主题色兜底值（与 custom.css 中 .x-hero 的 --x-water-* 对应，0~1） */
 const DEFAULT_BLUE: RGB = [143 / 255, 168 / 255, 255 / 255]
@@ -84,6 +86,12 @@ export interface HeroWaterOptions {
   overlay?: boolean
   /** 监听指针 / 可见性的范围，默认 hero；整页水面传 .x-home */
   scope?: HTMLElement
+  /** 是否自动落下环境水滴，默认 true；关掉后仅在指针交互时起波 */
+  ambient?: boolean
+  /** 环境水滴间隔（毫秒） */
+  ambientIntervalMs?: number
+  /** 渲染帧率上限：抓取模式默认 60，overlay 模式默认 30（水面柔和，半帧率已足够顺滑） */
+  maxFps?: number
 }
 
 export interface HeroWater {
@@ -391,6 +399,10 @@ export function createHeroWater(
   const capture = captureTarget !== null
   /** 指针事件与可见性观察的作用域：整页模式下是整个首页 */
   const scope = options.scope ?? hero
+  const maxFps = options.maxFps ?? (options.overlay ? 30 : 60)
+  const frameInterval = maxFps > 0 ? 1000 / maxFps : 0
+  const maxPixelRatio = capture ? MAX_PIXEL_RATIO : OVERLAY_PIXEL_RATIO
+  const ambientIntervalMs = options.ambientIntervalMs ?? AMBIENT_INTERVAL
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     antialias: false,
@@ -442,6 +454,7 @@ export function createHeroWater(
   let disposed = false
   let visible = true
   let lastFrame = -1
+  let lastRender = 0
   let time = 0
   let acc = 0
   let lastInput = -1e9
@@ -653,11 +666,19 @@ export function createHeroWater(
     if (raf) cancelAnimationFrame(raf)
     raf = 0
     lastFrame = -1
+    lastRender = 0
   }
 
   function frame(now: number): void {
     raf = 0
     if (disposed || !visible || document.hidden) return
+
+    // 限帧：低帧率整帧跳过，下个 rAF 再工作；跳过期间不推进 lastFrame，dt 会自然累积
+    if (frameInterval > 0 && lastRender > 0 && now - lastRender < frameInterval - 1) {
+      raf = requestAnimationFrame(frame)
+      return
+    }
+    lastRender = now
 
     let dt = 0
     if (lastFrame >= 0) dt = Math.min((now - lastFrame) / 1000, 0.05)
@@ -707,7 +728,7 @@ export function createHeroWater(
   /** 环境水滴：无人操作时也周期性落水，让 hero 一打开就是活的 */
   function ambientTick(): void {
     ambientTimer = null
-    if (disposed) return
+    if (disposed || options.ambient === false) return
     if (visible && !document.hidden && cssW > 0 && cssH > 0) {
       const x = cssW * (0.12 + Math.random() * 0.76)
       // 只在当前视口覆盖的那段水面落水：滚到首页任何位置都能马上看到新涟漪
@@ -724,7 +745,8 @@ export function createHeroWater(
         depth: AMBIENT_DEPTH * (0.7 + Math.random() * 0.5)
       })
     }
-    ambientTimer = setTimeout(ambientTick, AMBIENT_INTERVAL * (0.72 + Math.random() * 0.56))
+    if (options.ambient === false) return
+    ambientTimer = setTimeout(ambientTick, ambientIntervalMs * (0.72 + Math.random() * 0.56))
   }
 
   /** 客户端坐标 → canvas 局部 CSS 坐标 */
@@ -808,7 +830,7 @@ export function createHeroWater(
     const r = canvas.getBoundingClientRect()
     const dpr = window.devicePixelRatio || 1
     // 高分屏按封顶后的像素比分配后备存储；CSS 尺寸保持不变，合成器负责缩放呈现
-    const ratio = Math.min(dpr, MAX_PIXEL_RATIO)
+    const ratio = Math.min(dpr, maxPixelRatio)
     const wantW = Math.ceil(r.width * ratio - 0.001)
     const wantH = Math.ceil(r.height * ratio - 0.001)
     resize(Math.max(wantW, Math.round((box?.inlineSize ?? 0) * (ratio / dpr))), Math.max(wantH, Math.round((box?.blockSize ?? 0) * (ratio / dpr))))
@@ -855,11 +877,11 @@ export function createHeroWater(
   if (capture) syncHeroHeight()
   {
     const r = canvas.getBoundingClientRect()
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO)
+    const ratio = Math.min(window.devicePixelRatio || 1, maxPixelRatio)
     resize(Math.ceil((r.width || 1) * ratio), Math.ceil((r.height || 1) * ratio))
   }
-  // 约半秒后第一滴环境水落下，此后按 1.3s 左右节拍自动落水
-  ambientTimer = setTimeout(ambientTick, 520)
+  // 约半秒后第一滴环境水落下，此后按节拍自动落水（可配置间隔或关闭）
+  if (options.ambient !== false) ambientTimer = setTimeout(ambientTick, 520)
 
   return {
     dispose() {

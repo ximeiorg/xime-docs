@@ -1138,6 +1138,25 @@ html.x-home-view.x-nav-scrolled .VPNavBar {
 .xidx-link:hover {
   color: #c9b8ff;
 }
+.xidx-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #a88ff0, #7b5fe0);
+  box-shadow: 0 6px 18px rgba(143, 115, 226, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.xidx-download-btn:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(143, 115, 226, 0.4);
+}
 
 .xidx-steps {
   display: grid;
