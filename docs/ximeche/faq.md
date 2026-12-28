@@ -100,7 +100,7 @@ Rime 的配置修改后需要**部署**：
 4. 路由器是否开了 AP 隔离 / 访客网络隔离；VPN 是否拦了局域网。
 5. 看日志 `~/.config/xime/xime.log.*`：有 `Sync p2p: peer ... connected=true` 说明连接正常，`Sync: wrote N chars to system clipboard` 说明已写回系统剪贴板。
 
-能收到但 `Ctrl+V` 拿到旧内容，说明系统剪贴板写入失败（日志里有 `system clipboard unavailable`），此时内容只在历史里——可在候选窗「剪切板」面板点击上屏，并确认当前是 Wayland 会话。
+能收到但 `Ctrl+V` 拿到旧内容，说明系统剪贴板写入失败（日志里有 `system clipboard unavailable`），此时内容只在历史里——可在候选窗「剪贴板」面板点击上屏，并确认当前是 Wayland 会话。
 
 配对、端口与更多排查见[桌面端（曦码·澈）](/device-link/ximeche)与[设备互联](/device-link/)。
 

@@ -89,7 +89,7 @@ xipm init mood-emoji --type emoji --parent /tmp/xime-demo
 └── resources/         资源目录（图片由宿主渲染）
 ```
 
-`--type` 可选 `tool` / `emoji` / `speech` / `clipboard_sync` / `backup`，只是骨架默认值，真正的能力以 `manifest.json` 为准。
+`--type` 可选 `tool` / `emoji` / `speech` / `prediction` / `clipboard_sync` / `backup`，只是骨架默认值，真正的能力以 `manifest.json` 为准。
 
 ### 1.2 认识 manifest.json
 
@@ -99,7 +99,7 @@ xipm init mood-emoji --type emoji --parent /tmp/xime-demo
   "name": "心情表情",
   "description": "一组表达心情的颜文字",
   "version": "0.1.0",
-  "type": "emoji",                   // tool / emoji / speech / clipboard_sync / backup
+  "type": "emoji",                   // tool / emoji / speech / prediction / clipboard_sync / backup
   "entry": "main.js",                // 固定为编译产物 main.js
   "platforms": ["android"],          // 目标平台，缺省视为 ["android"]
   "minHostVersion": "3.0.0",
@@ -484,7 +484,7 @@ const plugin = definePlugin({
 | 其它 | `host.uuid()`、`host.quickSend.list()`、`host.clipboard.get()` | 按 manifest 能力注入 |
 | 探测 | `host.has(name)` / `host.capabilities` | 运行时判断能力是否注入 |
 
-环境 API：`console`、`TextEncoder` / `TextDecoder`、`atob` / `btoa` 由宿主补齐；**没有** `setTimeout` / `URL` / `fetch` / `Intl`。字节一律 `Uint8Array`；`subarray()` 子视图跨宿主桥会变 `null`，需 `new Uint8Array(view)` 复制。
+环境 API：`console`、`TextEncoder` / `TextDecoder`、`atob` / `btoa` 由宿主补齐；**没有** `setTimeout` / `setInterval` / `URL` / `fetch` / `Intl`。字节一律 `Uint8Array`；`subarray()` 子视图跨宿主桥会变 `null`，需 `new Uint8Array(view)` 复制。
 
 ## 学习现有插件
 

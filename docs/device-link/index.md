@@ -29,7 +29,7 @@
 | 手机（Android） | [Xime 输入法](/mobile/usage) | 设置 → 数据与同步 → 设备互联 |
 | 手机（鸿蒙） | [曦码鸿蒙版](/harmony/usage) | 设置 → 设备互联 |
 | 桌面（Windows） | [曦码·曜输入法](/pc/usage) | 设置程序 → 设备关联（也可用 [ximed](/device-link/ximed)） |
-| 桌面（Linux） | [曦码·澈输入法](/device-link/ximeche) | 设置程序 → 设备关联（也可用 [ximed](/device-link/ximed)） |
+| 桌面（Linux） | [曦码·澈输入法](/ximeche/usage) | 设置程序 → 设备关联（也可用 [ximed](/device-link/ximed)） |
 | 桌面（macOS） | [曦码·逸输入法](/ximeyi/usage) | 设置程序 → 设备关联 |
 
 两端的配对协议一致，不分主从：一端显示配对码、另一端输入，或反过来都可以。
@@ -41,7 +41,7 @@
 > - **曦码·逸**：macOS 输入法内置的直连节点，不需要额外装 ximed。
 > - **曦码·澈**：Linux 输入法的 daemon（`xime-daemon`）内置直连节点，不需要额外装 ximed，入口同样是设置程序的「设备关联」页。
 >
-> 各载具的配对与同步入口见[分端文档](#分端步骤)。
+> 各载具的配对与同步入口见下文的分端详细步骤。
 
 ## 前提条件
 

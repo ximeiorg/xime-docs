@@ -282,7 +282,7 @@ keyboard:
     schemas: [pinyin_14jian]
 
   t9:
-    schemas: [t9_pinyin, t9, wanxiang_t9]
+    schemas: [t9_pinyin, t9, wanxiang_t9, rime_frost_t9]
 ```
 
 内置绑定声明如下（`xime.yaml`）：
@@ -292,7 +292,7 @@ keyboard:
 | `qwerty_14` | `pinyin_14jian` |
 | `qwerty_17` | `pinyin_17jian` |
 | `qwerty_18` | `pinyin_18jian` |
-| `t9` | `t9_pinyin`、`t9`、`wanxiang_t9` |
+| `t9` | `t9_pinyin`、`t9`、`wanxiang_t9`、`rime_frost_t9` |
 | `stroke` | `stroke` |
 | `handwriting` | `handwriting` |
 
@@ -436,7 +436,7 @@ keyboard:
 
 > ⚠️ **`blur_radius` 的实际情况**：Android 的「窗口背景模糊」只对浮动窗口开放，输入法窗口类型（`TYPE_INPUT_METHOD`）在 AOSP 与各家 ROM 上都拿不到，所以**多数机型上这个值不会真的产生模糊**，只有透明度与圆角生效。该参数保留是为将来系统放开或个别 ROM 支持。
 
-> 深色主题下还有一层自动补偿：暗色键帽本身带透明度（`key_bg_color_dark` 默认 `0x60FFFFFF`），底板变透明后同一层白会显得发亮，应用会按底板不透明度等比压低。详见 [`keyboard.key.alpha`](#keyboardkey--按键样式配置v250)。
+> 深色主题下还有一层自动补偿：暗色键帽本身带透明度（`key_bg_color_dark` 默认 `0x60FFFFFF`），底板变透明后同一层白会显得发亮，应用会按底板不透明度等比压低。详见 [`keyboard.key.alpha`](#keyboard-key-—-按键样式配置-v2-5-0)。
 
 ### `keyboard.key` — 按键样式配置（v2.5.0+）
 
@@ -460,11 +460,11 @@ keyboard:
 | `corner_radius` | 整数 | `8` | 按键圆角半径，单位 dp |
 | `alpha` | 整数 | `100` | 键帽不透明度**上限**（%），10–100。只压低不抬高 |
 | `alpha_dark` | 整数 | 同 `alpha` | 暗色主题下的上限；不写则沿用 `alpha` |
-| `rim` | 小数 | `0` | 键帽高光边强度，0–1。只画左上两条边（迎光），右下留空 |
+| `rim` | 小数 | `0` | 键帽高光边强度，0–1。光走上下两条边（顶边最亮、底边是余光），左右两条边留空；完整规则见[按键外观 · 玻璃键盘](keyboard-appearance.md#玻璃键盘-v3-6-0) |
 | `background_image` | 字符串 | 空 | v3.8.0+ 键帽背景图（相对 `rime/`）；`.9.png` 走九宫格，普通图整图拉伸；透明处露出键帽底色 |
 | `background_image_dark` | 字符串 | 空 | v3.8.0+ 暗色模式键帽背景图；不写沿用 `background_image` |
 
-> 键帽背景图完整规则与示例见 [键盘配置（新版）· 键帽背景图](keyboard-config-v2.md#键帽背景图background_image)。
+> 键帽背景图完整规则与示例见 [键盘配置（新版）· 键帽背景图](keyboard-config-v2.md#键帽背景图-background-image-v3-8-0)。
 
 #### 关于 `alpha` 的「只压低不抬高」
 
@@ -594,7 +594,7 @@ keyboard:
 
 #### `schemas` — 方案绑定（v2.8.6+）
 
-声明使用九键布局的输入方案，内置默认为 `[t9_pinyin, t9, wanxiang_t9]`；第三方九键方案在 `xime.custom.yaml` 中追加方案 id 即可，未声明的方案一律全键盘。绑定规则详见上文「`keyboard.<section>.schemas` — 键盘布局绑定声明」。
+声明使用九键布局的输入方案，内置默认为 `[t9_pinyin, t9, wanxiang_t9, rime_frost_t9]`；第三方九键方案在 `xime.custom.yaml` 中追加方案 id 即可，未声明的方案一律全键盘。绑定规则详见上文「`keyboard.<section>.schemas` — 键盘布局绑定声明」。
 
 #### `side_symbols` — 左侧快捷符号栏
 
@@ -837,17 +837,17 @@ earth: { tap: { label: "@language", action: "toggle_ascii" } }
 
 ## 参考示例
 
-应用源码的 [`docs/config_examples/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples) 目录按场景提供了多个示例配置，每个子目录内各有一份可直接使用的 `xime.custom.yaml`：
+应用源码的 [`docs/config_examples/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples) 目录按场景提供了多个示例配置，每个子目录内各有一份可直接使用的 `xime.custom.yaml`：
 
 | 示例目录 | 说明 | 重点演示 |
 |----------|------|----------|
-| [`full/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/full) | 完整全键盘配置，适合作为自定义起点 | `style` 全局样式、9 套内置配色、`keyboard.colors` / `key` / `shadow` 样式，中英文键盘全部手势（上滑、下滑、长按） |
-| [`wubi_compact/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/wubi_compact) | 五笔字根 + compact 布局 | `button_layout: compact`，下滑显示五笔字根（`action: none` 仅显示不上屏） |
-| [`flypy/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/flypy) | 小鹤双拼方案 | 下滑提示韵母，附带 `keyboard.colors`、`key`、`shadow` 样式配置 |
-| [`cangjie/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/cangjie) | 仓颉输入法按键配置 | `tap` 显示仓颉字根（`label` 显示字根、`value` 上屏字母）、上滑数字、长按带变音符号的相似字母 |
-| [`msdouble/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/msdouble) | 微软双拼方案（v2.5.0+） | `layout.rows` 自定义键盘行布局、`button_layout: compact` |
-| [`shortcut/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/shortcut) | 快捷操作按键（最小示例） | 全选 / 剪切 / 复制 / 粘贴 / 段首段尾等编辑动作绑定下滑，仅含 `keyboard` 段，适合合并进现有配置 |
-| [`theme/`](https://github.com/kingzcheung/Xime/tree/main/docs/config_examples/theme) | 主题配色自定义 | zine 系列 5 套配色，`keyboard_background` 纯色 / 渐变 / 图片背景与 `dark_mode`，仅含 `color_schemes` 段 |
+| [`full/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/full) | 完整全键盘配置，适合作为自定义起点 | `style` 全局样式、9 套内置配色、`keyboard.colors` / `key` / `shadow` 样式，中英文键盘全部手势（上滑、下滑、长按） |
+| [`wubi_compact/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/wubi_compact) | 五笔字根 + compact 布局 | `button_layout: compact`，下滑显示五笔字根（`action: none` 仅显示不上屏） |
+| [`flypy/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/flypy) | 小鹤双拼方案 | 下滑提示韵母，附带 `keyboard.colors`、`key`、`shadow` 样式配置 |
+| [`cangjie/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/cangjie) | 仓颉输入法按键配置 | `tap` 显示仓颉字根（`label` 显示字根、`value` 上屏字母）、上滑数字、长按带变音符号的相似字母 |
+| [`msdouble/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/msdouble) | 微软双拼方案（v2.5.0+） | `layout.rows` 自定义键盘行布局、`button_layout: compact` |
+| [`shortcut/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/shortcut) | 快捷操作按键（最小示例） | 全选 / 剪切 / 复制 / 粘贴 / 段首段尾等编辑动作绑定下滑，仅含 `keyboard` 段，适合合并进现有配置 |
+| [`theme/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/theme) | 主题配色自定义 | zine 系列 5 套配色，`keyboard_background` 纯色 / 渐变 / 图片背景与 `dark_mode`，仅含 `color_schemes` 段 |
 | [`colorful/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/colorful) | 斜向彩虹彩色键盘示例 | 全键盘、数字 / 常用符号面板、九键、笔画、手写的按键级背景与 `text_color` / `text_color_dark` 文字色，亮 / 暗两套斜向色带 |
 | [`theme_accent/`](https://github.com/ximeiorg/Xime/tree/main/docs/config_examples/theme_accent) | 按键跟随主题色 | `background: accent` / `primary` / `special` 等主题色记号，切换主题自动变化 |
 
@@ -912,7 +912,7 @@ color_schemes:
     name: "青碧如水"
     primary_color: 0x00796B
 
-## `keyboard.qwerty` / `keyboard.qwerty_en` — 键盘按键配置
+keyboard:
   colors:
     keyboard_bg_color: 0xE3E4E8
     keyboard_bg_color_dark: 0x202020

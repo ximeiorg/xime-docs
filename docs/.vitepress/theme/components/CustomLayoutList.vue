@@ -213,7 +213,7 @@
       </div>
 
       <div class="xidx-more">
-        <a href="/features/keyboard-config" class="x-btn x-btn-glass">键盘配置文档</a>
+        <a href="/features/keyboard-config-v2" class="x-btn x-btn-glass">键盘配置文档</a>
         <a href="/features/extension-store" class="x-btn x-btn-glass">扩展商店文档</a>
       </div>
     </section>

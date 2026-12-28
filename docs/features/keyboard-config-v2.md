@@ -78,8 +78,8 @@ keyboard:             # 键盘配置
 
   qwerty:                     # 中文 26 键键盘
     layout:
-      rows:                   # 决定键位：行内可混排字母与功能键
       row_align: uniform      # 行宽与对齐策略（可选，v3.3.0+，见下文）
+      rows:                   # 决定键位：行内可混排字母与功能键
         - [q, w, e, r, t, y, u, i, o, p]
         - [a, s, d, f, g, h, j, k, l]
         - [shift, z, x, c, v, b, n, m, delete]
@@ -799,10 +799,15 @@ keyboard:
 | `corner_radius` | 整数 | `8` | 按键圆角半径，单位 dp |
 | `spacing_x` | 浮点 | 各布局默认 | 按键横向间距（dp），可选 |
 | `spacing_y` | 浮点 | 各布局默认 | 按键竖向间距（dp），可选 |
+| `alpha` | 整数 | `100` | 键帽不透明度**上限**（%），10–100（玻璃键盘，v3.6.0+）；只压低不抬高 |
+| `alpha_dark` | 整数 | 同 `alpha` | 暗色主题下的上限；不写则沿用 `alpha` |
+| `rim` | 小数 | `0` | 键帽高光边强度，0–1（玻璃键盘，v3.6.0+）；光走上下两条边（顶边最亮、底边是余光），左右两条边留空 |
 | `<键盘名>` | 对象 | — | 按键盘覆盖圆角 / 间距：`qwerty` / `t9` / `number` / `stroke` / `symbol` |
 | `<键盘名>_tablet` | 对象 | — | 平板设备档覆盖：平板上**并到**同名基础覆盖（差异字段生效、其余保留），手机不受影响 |
 | `background_image` | 字符串 | 空 | v3.8.0+ 键帽背景图路径（相对 `rime/`，或 `rime/`、`/` 前缀）；`.9.png` 启用九宫格，普通图整图拉伸 |
 | `background_image_dark` | 字符串 | 空 | v3.8.0+ 暗色模式键帽背景图；不写时沿用 `background_image` |
+
+> 玻璃键盘（半透明底板与键帽）还有键盘级的 `keyboard.background`（`alpha` / `alpha_dark` / `blur_radius` / `corner_radius`），完整规则见[按键外观与彩色键盘 · 玻璃键盘](keyboard-appearance.md#玻璃键盘-v3-6-0)。
 
 内置默认已为平板档配置 `t9_tablet` / `stroke_tablet` / `number_tablet` / `symbol_tablet` 的 4/6dp 键间距，在 `xime.custom.yaml` 写同名键即可调整。
 

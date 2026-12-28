@@ -2,7 +2,7 @@
 
 曦码·澈（XimeChe）是 Xime 的 **Linux 桌面版输入法**。它用 Rust 编写，不依赖 ibus 或 fcitx，直接对接 KDE（KWin）的 Wayland 输入法协议和 librime 引擎。
 
-它与手机版、Windows 桌面版（曦码·曜）是三个独立产品：界面、设置程序、数据目录都不相同，但共用 Rime 的方案与词典格式。
+它与手机版、鸿蒙版以及其它桌面版（Windows 曦码·曜、macOS 曦码·逸）都是独立产品：界面、设置程序、数据目录都不相同，但共用 Rime 的方案与词典格式。
 
 > **Beta 预览**：当前版本面向 KDE Plasma 的 Wayland 会话，部分功能仍在完善。只支持 KDE，不支持 GNOME，也不支持 X11 会话。使用前请先备份 `~/.config/xime`。
 
@@ -11,10 +11,12 @@
 | 版本 | 平台 | 输入方式 |
 |------|------|----------|
 | 曦码（手机版） | Android | Android 输入法服务 |
+| 曦码鸿蒙版 | HarmonyOS | 输入法扩展（`InputMethodExtensionAbility`） |
 | 曦码·曜（桌面版） | Windows | TSF 输入法框架 |
 | 曦码·澈（Linux） | KDE Plasma（Wayland） | `zwp_input_method_v1` 虚拟键盘 |
+| 曦码·逸（macOS） | macOS | InputMethodKit |
 
-三者的设置与用户数据不共用；Rime 方案包、词典格式是通用的，可以在不同版本之间导入导出。
+各版本的设置与用户数据不共用；Rime 方案包、词典格式是通用的，可以在不同版本之间导入导出。
 
 ## 主要特性
 

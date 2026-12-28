@@ -44,6 +44,7 @@ keyboard:
 | `text_color` | 颜色 / 主题色记号 | v3.7.0+，该键文字 / 图标的颜色；不写时按背景亮度自动选择深浅 |
 | `text_color_dark` | 颜色 / 主题色记号 | v3.7.0+，暗色模式文字 / 图标颜色；不写时沿用 `text_color` |
 | `icon` | 字符串 | v3.8.0+，自定义键面图标：相对 `rime/` 的图片路径（SVG / PNG / WebP / JPG）；缺失或加载失败回退内置图标，随键面文字色着色 |
+| `sound` | 字符串 | v3.8.0+，该键按下时的音效：内置名 `standard` / `delete` / `space` / `enter`、`none` 静音，或相对 `rime/` 的自定义音频文件（单文件 ≤ 256 KB、≤ 2 秒）；缺失 / 超限 / 加载失败回退按键类型对应的内置音效 |
 
 ## 固定颜色
 
@@ -130,7 +131,7 @@ keyboard:
 - 主键盘、数字 / 符号面板、九键 / 笔画左栏、手写键帽以及候选展开页左右栏都会使用该背景图
 - 候选展开页底板会跟随主题的 `keyboard_background`（纯色 / 渐变 / 图片）；左右栏文字与图标使用键面文字色 `key_text_color`，候选文字使用 `candidate_text_color`，两者互不混用
 
-> 字段与 `.9.png` 绘制规则详见 [键盘配置（新版）](keyboard-config-v2.md#键帽背景图background_image)。
+> 字段与 `.9.png` 绘制规则详见 [键盘配置（新版）](keyboard-config-v2.md#键帽背景图-background-image-v3-8-0)。
 
 ## 自定义键面图标（v3.8.0+）
 

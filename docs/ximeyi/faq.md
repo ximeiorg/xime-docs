@@ -11,7 +11,7 @@
 构建脚本默认从本地 `libximecore` 的编译产物取动态库：
 
 ```bash
-RIME_LIB_DIR="$HOME/vscode/libximecore/librime/dist/lib" ./scripts/build-app.sh release
+RIME_LIB_DIR="$HOME/dev/libximecore/librime/dist/lib" ./scripts/build-app.sh release
 ```
 
 如果 librime 是作为 git 依赖拉进来的，需要手动指定 `RIME_LIB_DIR` 到 `librime.dylib` 所在目录（具体路径见 `build.rs` 的输出）。改了 FFI 绑定后记得 `cargo clean`。

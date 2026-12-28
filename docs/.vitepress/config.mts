@@ -122,7 +122,8 @@ export default defineConfig({
     },
     plugins: [
       // 为每个页面生成同路径的 .md 版本，供「复制 MD」按钮读取
-      pageMarkdown({ srcDir: SRC_DIR, exclude: ['mobile/faq-items'] })
+      // exclude 与 srcExclude 保持一致：faq-items 是数据源不是页面；dist 是历史产物目录
+      pageMarkdown({ srcDir: SRC_DIR, exclude: ['mobile/faq-items', 'dist'] })
     ]
   },
   themeConfig: {
@@ -405,7 +406,7 @@ export default defineConfig({
 
     footer: {
       message: '基于 GPLv3 许可发布',
-      copyright: 'Copyright © 2024 Xime'
+      copyright: 'Copyright © 2024–2026 Xime'
     },
 
     search: {

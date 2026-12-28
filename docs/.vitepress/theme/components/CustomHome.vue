@@ -360,7 +360,7 @@ const preview = ref<(typeof previewIds)[number]>('android')
 let previewTimer: ReturnType<typeof setInterval> | null = null
 
 const features = [
-  { icon: 'keyboard', title: '多方案输入', details: '内置五笔86、五笔拼音混输、全拼、T9 九宫格方案，扩展商店一键下载，支持无线导入自定义方案' },
+  { icon: 'keyboard', title: '多方案输入', details: '内置五笔86、五笔拼音混输、全拼、T9 九宫格方案，扩展商店一键下载，支持导入自定义方案' },
   { icon: 'cpu', title: 'Rime 引擎', details: '基于中州韵（Rime）引擎构建，候选精准可靠，词库增量部署，方案与词典可与社区共用' },
   { icon: 'mic', title: '语音转文本', details: '内置离线流式识别模型，离线可用不吃字，还可安装 FunAsr、火山引擎等在线语音插件' },
   { icon: 'sparkles', title: 'AI 智能联想', details: 'Transformer 模型预测联想词，搭配 AI 回复、AI 写作、AI 翻译等插件' },
@@ -414,7 +414,7 @@ function typeLoop() {
 interface FloatKey { id: number; label: string; left: string; w: string; size: string; font: string; dur: string; delay: string; opacity: string; r0: string; r1: string; dx: string }
 const keys = ref<FloatKey[]>([])
 /**
- * 48 个：字根 + 五笔键位字母 + 数字 + 品牌与输入法术语（曦/码/输/入/法、五笔、拼音、候选…）。
+ * 50 个：字根 + 五笔键位字母 + 数字 + 品牌与输入法术语（曦/码/输/入/法、五笔、拼音、候选…）。
  * 混排后读起来像一段正在被敲出来的编码，术语类用宽键帽区分。
  */
 const keyLabels = [

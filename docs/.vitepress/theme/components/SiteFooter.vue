@@ -117,11 +117,11 @@ const groups = [
   {
     title: '开源项目',
     links: [
-      { text: 'Xime', href: 'https://github.com/ximeiorg/Xime', note: 'Android', ext: true, desc: '安卓输入法，Kotlin + Rime，1.4k Star' },
+      { text: 'Xime', href: 'https://github.com/ximeiorg/Xime', note: 'Android', ext: true, desc: '安卓输入法，Kotlin + Rime，1.6k Star' },
       { text: 'XimeYao', href: 'https://github.com/ximeiorg/XimeYao', note: 'Windows', ext: true, desc: 'Windows 五笔/拼音输入法，Rust' },
       { text: 'XimeChe', href: 'https://github.com/ximeiorg/XimeChe', note: 'Linux', ext: true, desc: 'Linux 原生输入法，Rust + KWin' },
       { text: 'xime-docs', href: 'https://github.com/ximeiorg/xime-docs', note: '本站', ext: true, desc: '本站文档源文件，欢迎 PR' },
-      { text: '全部 29 个仓库', href: 'https://github.com/ximeiorg', note: '→', ext: true, desc: '输入法、模型与方案库都在这个组织下' }
+      { text: '全部 30 个仓库', href: 'https://github.com/ximeiorg', note: '→', ext: true, desc: '输入法、模型与方案库都在这个组织下' }
     ]
   }
 ]

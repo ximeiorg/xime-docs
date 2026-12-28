@@ -187,19 +187,25 @@ fun tearDown() {
 ```
 
 ### 5. Mock 外部依赖
-使用 Mockito 模拟外部依赖：
+宿主侧逻辑用 Mockito 模拟；插件级测试参考 `JsKaomojiTest` 等适配器测试——载入真实插件产物，走 v3 的 emoji 契约（`listCategories()` / `query()`，替代 v2.6 Lua 时代的 `getEmojis()`）：
 ```kotlin
 @Test
-fun `plugin should return emojis correctly`() {
-    val mockPlugin = mock<EmojiPlugin>()
-    `when`(mockPlugin.getEmojis(null, null, 10)).thenReturn(
-        listOf(EmojiItem("1", "(^_^)", "(^_^)", null, "kaomoji"))
-    )
-    
-    val result = mockPlugin.getEmojis(null, null, 10)
-    assertEquals(1, result.size)
+fun `emoji plugin should answer listCategories and query`() {
+    // 载入真实插件产物（xipm build 输出），测试与发布同源
+    val runtime = JsScriptRuntime("js-kaomoji", pluginDir, "main.js", NoopPluginConfigStore)
+    assertTrue(runtime.load())
+
+    val query = HashMap<String, Any?>()
+    query["keyword"] = ""
+    query["topK"] = 10
+    val result = runtime.call("emoji.query", query) as? List<*>
+
+    assertEquals(10, result?.size)
+    runtime.close()
 }
 ```
+
+> 插件脚本侧的 mock（`quickSend` / `clipboard` / `httpRequests` / `setClock` 等）由 `xipm test` 内置，见[开发教程](PLUGIN_DEV_TUTORIAL.md)。
 
 ## 测试覆盖率
 
