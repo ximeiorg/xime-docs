@@ -46,7 +46,18 @@
       </div>
 
       <div v-if="!index" class="xidx-empty">
-        <p>插件索引暂时无法获取，请稍后重试。</p>
+        <p v-if="indexLoading">插件索引加载中…</p>
+        <template v-else>
+          <p>插件索引暂时无法获取，请稍后重试。</p>
+          <button
+            v-if="indexFailed"
+            type="button"
+            class="x-btn x-btn-glass"
+            @click="retryIndex"
+          >
+            重试
+          </button>
+        </template>
       </div>
 
       <template v-else>
@@ -146,8 +157,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useData } from 'vitepress'
 import { useImmersivePage, spotlightMove } from '../immersive'
+import { useStoreIndex } from '../composables/storeIndex'
 import HeroWater from './HeroWater.vue'
 
 // 整页水波纹：homeRef 为根节点（高度/事件宿主），homePaintRef 为被 canvas 抓取的真实 DOM 子树
@@ -156,9 +167,10 @@ const homePaintRef = ref<HTMLElement | null>(null)
 
 useImmersivePage()
 
-const { frontmatter } = useData()
-
-const index = computed(() => (frontmatter.value as any)?.pluginIndex ?? null)
+const { index, loading: indexLoading, failed: indexFailed, retry: retryIndex } = useStoreIndex(
+  'pluginIndex',
+  '/plugins/v2/index.yaml'
+)
 const plugins = computed<any[]>(() => index.value?.plugins ?? [])
 const updatedAt = computed(() => index.value?.updated_at ?? '')
 

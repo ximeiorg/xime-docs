@@ -29,7 +29,18 @@
       </div>
 
       <div v-if="!index" class="xidx-empty">
-        <p>布局索引暂时无法获取，请稍后重试。</p>
+        <p v-if="indexLoading">布局索引加载中…</p>
+        <template v-else>
+          <p>布局索引暂时无法获取，请稍后重试。</p>
+          <button
+            v-if="indexFailed"
+            type="button"
+            class="x-btn x-btn-glass"
+            @click="retryIndex"
+          >
+            重试
+          </button>
+        </template>
       </div>
 
       <template v-else>
@@ -214,8 +225,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { useData } from 'vitepress'
 import { useImmersivePage, spotlightMove } from '../immersive'
+import { useStoreIndex } from '../composables/storeIndex'
 import HeroWater from './HeroWater.vue'
 
 const homeRef = ref<HTMLElement | null>(null)
@@ -223,10 +234,13 @@ const homePaintRef = ref<HTMLElement | null>(null)
 
 useImmersivePage()
 
-const { frontmatter } = useData()
-
-const index = computed(() => (frontmatter.value as any)?.layoutIndex ?? null)
-const home = computed(() => (frontmatter.value as any)?.storeHome ?? null)
+const {
+  index,
+  loading: indexLoading,
+  failed: indexFailed,
+  retry: retryIndex
+} = useStoreIndex('layoutIndex', '/layouts/index.yaml')
+const { index: home } = useStoreIndex('storeHome', '/home.yaml')
 const layouts = computed<any[]>(() => index.value?.layouts ?? [])
 const updatedAt = computed(() => index.value?.updated_at ?? '')
 const authorCount = computed(

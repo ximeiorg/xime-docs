@@ -2,21 +2,37 @@ import { defineConfig } from 'vitepress'
 import { load as loadYaml } from 'js-yaml'
 import { fileURLToPath } from 'node:url'
 import { pageMarkdown } from './plugins/pageMarkdown'
+import {
+  INDEX_BASE as SHARED_INDEX_BASE,
+  STORE_HOME_PATH,
+  STORE_INDEX_PAGES
+} from './store-index'
 
-const INDEX_BASE = 'https://index.ximei.me'
+// 可用环境变量覆盖以便测试（如指向 staging 索引）；浏览器端兜底仍用共享常量
+const INDEX_BASE = process.env.XIME_INDEX_BASE ?? SHARED_INDEX_BASE
 const SRC_DIR = fileURLToPath(new URL('..', import.meta.url))
 
-const INDEX_PAGES: Record<string, { field: string; path: string }> = {
-  'plugin-list.md': { field: 'pluginIndex', path: '/plugins/v2/index.yaml' },
-  'rime-list.md': { field: 'rimeIndex', path: '/rimes/index.yaml' },
-  'model-list.md': { field: 'modelIndex', path: '/models/mnn/index.yaml' },
-  'layout-list.md': { field: 'layoutIndex', path: '/layouts/index.yaml' }
-}
+const INDEX_PAGES = STORE_INDEX_PAGES
 
 const indexCache: Record<string, { promise: Promise<any>; time: number }> = {}
 
-// 缓存 60 秒：远程索引更新后无需重启 dev server 即可拿到新数据
+// 成功结果缓存 60 秒：远程索引更新后无需重启 dev server 即可拿到新数据；
+// 失败不缓存，下次访问立即重试
 const INDEX_TTL_MS = 60_000
+
+// 构建期瞬时失败（边缘缓存失效、源站抖动、连接重置）不应把空数据烧进页面，
+// 失败时打印原因便于在构建日志里排查
+const FETCH_ATTEMPTS = 3
+const RETRY_BASE_DELAY_MS = 800
+
+function fetchIndexOnce(path: string): Promise<any> {
+  return fetch(INDEX_BASE + path)
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      return res.text()
+    })
+    .then((text) => loadYaml(text))
+}
 
 function fetchIndex(path: string): Promise<any> {
   const cached = indexCache[path]
@@ -25,15 +41,29 @@ function fetchIndex(path: string): Promise<any> {
   }
   const entry = {
     time: Date.now(),
-    promise: fetch(INDEX_BASE + path)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.text()
-      })
-      .then((text) => loadYaml(text))
-      .catch(() => null)
+    promise: (async () => {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await fetchIndexOnce(path)
+        } catch (err) {
+          if (attempt >= FETCH_ATTEMPTS) {
+            console.warn(`[store-index] ${path} 拉取失败（共 ${FETCH_ATTEMPTS} 次）:`, err)
+            return null
+          }
+          console.warn(
+            `[store-index] ${path} 第 ${attempt} 次拉取失败，${RETRY_BASE_DELAY_MS * attempt}ms 后重试:`,
+            err
+          )
+          await new Promise((resolve) => setTimeout(resolve, RETRY_BASE_DELAY_MS * attempt))
+        }
+      }
+    })()
   }
   indexCache[path] = entry
+  // 失败不留缓存，下次调用立即重试（成功才享受 60 秒 TTL）
+  entry.promise.then((doc) => {
+    if (doc == null && indexCache[path] === entry) delete indexCache[path]
+  })
   return entry.promise
 }
 
@@ -59,7 +89,7 @@ export default defineConfig({
     if (!index && !isLayoutStore) return
     let home: any = null
     if (isLayoutStore) {
-      home = await fetchIndex('/home.yaml')
+      home = await fetchIndex(STORE_HOME_PATH)
     }
     if (!index && !home) return
     const fields: Record<string, any> = {}
